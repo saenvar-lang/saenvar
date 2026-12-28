@@ -1,0 +1,27 @@
+[package]
+name = "saenvar-driver"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "saenvarc"
+path = "src/main.rs"
+
+[features]
+default = []
+llvm = ["dep:saenvar-backend-llvm", "saenvar-backend-llvm/llvm"]
+
+[dependencies]
+saenvar-ast = { path = "../frontend/ast" }
+saenvar-backend-llvm = { path = "../backend/llvm", default-features = false, optional = true }
+saenvar-codegen = { path = "../backend/core" }
+saenvar-ir = { path = "../ir" }
+saenvar-lexer = { path = "../frontend/lexer" }
+saenvar-parser = { path = "../frontend/parser" }
+saenvar-sema = { path = "../semantic" }
+saenvar-types = { path = "../semantic/types" }
+
+[lints.rust]
+unsafe_code = "forbid"

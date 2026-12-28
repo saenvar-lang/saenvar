@@ -1,0 +1,8 @@
+module source=1 bytes=92 pointer_width=Some(Bits64)
+const %s0: i32 = Integer { ty: TypeId(2), value: Signed(20) }
+const %s1: i32 = Integer { ty: TypeId(2), value: Signed(42) }
+fn @main#2() -> i32 {
+  bb0:
+    %v0: i32 = const Integer { ty: TypeId(2), value: Signed(42) }
+    return %v0
+}

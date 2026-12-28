@@ -1,0 +1,45 @@
+CaseID,Category,RuleIDs,RequirementIDs,Milestone,Input,ExpectedOutcome,ExpectedDiagnostic,Status
+CORE01-LEX-001,Lexer,SR-LEX-003,SPEC-001,MVC-01,"ASCII identifier _item9",EXPECTED_ACCEPT,,PASS
+CORE01-LEX-002,Lexer,SR-LEX-004,SPEC-001,MVC-01,"Keyword fn and identifier Fn",EXPECTED_ACCEPT,,PASS
+CORE01-LEX-003,Lexer,SR-LEX-001,TOOL-002,MVC-01,"Valid UTF-8 with/without one leading BOM; invalid UTF-8 negative variant",EXPECTED_ACCEPT_AND_REJECT,SAEN-LEX-001,PASS
+CORE01-LEX-004,Lexer,SR-LEX-002,TOOL-002,MVC-01,"LF and CRLF accepted; bare CR negative variant",EXPECTED_ACCEPT_AND_REJECT,SAEN-LEX-004,PASS
+CORE01-LEX-005,Lexer,SR-LEX-005,TOOL-002,MVC-01,"Non-nested block comment closes at first closer",EXPECTED_ACCEPT,,PASS
+CORE01-LEX-006,Lexer,SR-LEX-006,SPEC-001,MVC-01,"Decimal integer 1_000",EXPECTED_ACCEPT,,PASS
+CORE01-LEX-007,Lexer,SR-LEX-006,TOOL-002,MVC-01,"Malformed integer 12__3",EXPECTED_REJECT,SAEN-LEX-002,PASS
+CORE01-LEX-008,Lexer,SR-LEX-007;SR-LEX-008,TOOL-002,MVC-01,"Longest token && plus unsupported @",EXPECTED_REJECT,SAEN-LEX-001,PASS
+CORE01-SYN-001,Parser,SR-SYN-001,SPEC-001,MVC-01,"Function followed by top-level constant",EXPECTED_REJECT,SAEN-PAR-002,PASS
+CORE01-SYN-002,Parser,SR-SYN-002;SR-EXEC-008,TYPE-001,MVC-01,"fn main() -> i32 { return 0; }",EXPECTED_ACCEPT,,PASS
+CORE01-SYN-003,Parser,SR-SYN-003,TOOL-002,MVC-01,"return statement without semicolon",EXPECTED_REJECT,SAEN-PAR-001,PASS
+CORE01-SYN-004,Parser,SR-SYN-004,SPEC-001,MVC-01,"Function body without braces",EXPECTED_REJECT,SAEN-PAR-002,PASS
+CORE01-SYN-005,Parser,SR-SYN-005,TYPE-001,MVC-01,"Local binding without initializer",EXPECTED_REJECT,SAEN-PAR-001,PASS
+CORE01-SYN-006,Parser,SR-SYN-006,LANG-002,MVC-01,"if/else and while with blocks",EXPECTED_ACCEPT,,PASS
+CORE01-SYN-007,Parser,SR-SYN-007,TOOL-002,MVC-01,"break without semicolon",EXPECTED_REJECT,SAEN-PAR-001,PASS
+CORE01-SYN-008,Parser,SR-SYN-008,LANG-002,MVC-01,"Chained relational comparison",EXPECTED_REJECT,SAEN-PAR-002,PASS
+CORE01-TYP-001,Types,SR-TYPE-001;SR-TYPE-002,TYPE-001,MVC-02,"Contextual i8 minimum literal -128",EXPECTED_ACCEPT,,PASS
+CORE01-TYP-002,Types,SR-TYPE-002,TYPE-001,MVC-02,"Untyped literal 2147483648 without wider expected type",EXPECTED_REJECT,SAEN-TYP-003,PASS
+CORE01-TYP-003,Types,SR-TYPE-003,TYPE-001,MVC-02,"Assign typed i32 value to i64 without conversion",EXPECTED_REJECT,SAEN-TYP-001,PASS
+CORE01-TYP-004,Types,SR-TYPE-004,TYPE-001,MVC-02,"Integer used as if condition",EXPECTED_REJECT,SAEN-TYP-006,PASS
+CORE01-TYP-005,Types,SR-TYPE-005,TYPE-001,MVC-02,"Reassign immutable let binding",EXPECTED_REJECT,SAEN-SEM-004,PASS
+CORE01-TYP-006,Types,SR-TYPE-006,TYPE-001,MVC-02,"Call with mismatched argument and missing-argument variant",EXPECTED_REJECT,SAEN-TYP-007;SAEN-SEM-003,PASS
+CORE01-TYP-007,Types,SR-TYPE-007,TYPE-001,MVC-02,"Non-unit function with a path lacking return",EXPECTED_REJECT,SAEN-SEM-007,PASS
+CORE01-TYP-008,Types,SR-TYPE-008,MEM-002,MVC-02,"Function call in constant initializer",EXPECTED_REJECT,SAEN-TYP-008,PASS
+CORE01-EXEC-001,Expressions,SR-EXEC-001,LANG-002,MVC-03,"i8 maximum plus one",EXPECTED_RUNTIME_FAILURE,ArithmeticFailure,PASS
+CORE01-EXEC-002,Expressions,SR-EXEC-001,SAFE-001,MVC-03,"Negate typed i8 minimum",EXPECTED_RUNTIME_FAILURE,ArithmeticFailure,PASS
+CORE01-EXEC-003,Expressions,SR-EXEC-002,LANG-002,MVC-03,"Negative division and remainder case yields -21",EXPECTED_ACCEPT,,PASS
+CORE01-EXEC-004,Expressions,SR-EXEC-003,SAFE-001,MVC-03,"Integer division by zero",EXPECTED_RUNTIME_FAILURE,ArithmeticFailure,PASS
+CORE01-EXEC-005,Expressions,SR-EXEC-004,SAFE-001,MVC-03,"Signed minimum divided by -1",EXPECTED_RUNTIME_FAILURE,ArithmeticFailure,PASS
+CORE01-EXEC-006,Expressions,SR-EXEC-006,LANG-002,MVC-03,"false && failing function call",EXPECTED_ACCEPT,,PASS
+CORE01-EXEC-007,Expressions,SR-EXEC-005,LANG-002,MVC-03,"First argument fails; second argument loops",EXPECTED_RUNTIME_FAILURE,ArithmeticFailure,PASS
+CORE01-EXEC-008,Expressions,SR-EXEC-007,TYPE-001,MVC-03,"Same-type integer ordering and bool equality",EXPECTED_ACCEPT,,PASS
+CORE01-SCOPE-001,ScopesFunctions,SR-SCOPE-001,TYPE-001,MVC-02,"Use local after nested scope ends; unresolved reference span",EXPECTED_REJECT,SAEN-SEM-002,PASS
+CORE01-SCOPE-002,ScopesFunctions,SR-SCOPE-002,TYPE-001,MVC-02,"Inner shadow initializer resolves outer symbol before binding insertion",EXPECTED_ACCEPT,,PASS
+CORE01-SCOPE-003,ScopesFunctions,SR-SCOPE-003,TYPE-001,MVC-02,"Duplicate and unresolved variants with exact spans",EXPECTED_REJECT,SAEN-SEM-001;SAEN-SEM-002,PASS
+CORE01-FN-001,ScopesFunctions,SR-FN-001,LANG-002,MVC-02,"Forward call and mutually recursive function symbol resolution",EXPECTED_ACCEPT,,PASS
+CORE01-FN-002,ScopesFunctions,SR-FN-002,LANG-002,MVC-02,"break outside while maps to OutsideLoop",EXPECTED_REJECT,SAEN-SEM-005,PASS
+CORE01-FN-003,ScopesFunctions,SR-FN-003,TOOL-002,MVC-02,"Type mismatch after return remains diagnosed as unreachable",EXPECTED_REJECT,SAEN-TYP-001;SAEN-SEM-008,PASS
+CORE01-SAFE-001,SafetyProfile,SR-SAFE-001,MEM-001,MVC-04,"Pointer type outside subset",EXPECTED_REJECT,SAEN-PAR-002,NOT_RUN
+CORE01-SAFE-002,SafetyProfile,SR-SAFE-001;SR-SAFE-004,MEM-001,MVC-04,"Reference parameter outside subset; no complete safety claim",EXPECTED_REJECT,SAEN-PAR-002,NOT_RUN
+CORE01-SAFE-003,SafetyProfile,SR-SAFE-002,MEM-002,MVC-04,"Dynamic allocation call outside subset",EXPECTED_REJECT,SAEN-SEM-002,NOT_RUN
+CORE01-SAFE-004,SafetyProfile,SR-SAFE-005,LANG-001,MVC-03,"Overflow semantics reviewed across hypothetical profiles",REVIEW_ONLY,,NOT_RUN
+CORE01-SAFE-005,SafetyProfile,SR-SAFE-003,HW-001,MVC-04,"Assembly/unchecked hardware operation outside subset",EXPECTED_REJECT,SAEN-SEM-002,NOT_RUN
+CORE01-PROFILE-001,SafetyProfile,SR-PROFILE-001,LANG-001,MVC-05,"Same supported multiplication across future profiles",REVIEW_ONLY,,NOT_RUN

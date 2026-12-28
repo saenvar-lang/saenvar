@@ -1,0 +1,41 @@
+# Code Generation Backend Evaluation
+
+**Status: PROPOSED. No backend is selected or integrated.** Evidence was consulted on 2026-12-26. This is a design review; no benchmark, build, or target integration was run.
+
+## Evaluation criteria
+
+The backend must receive an explicitly defined Saenvar semantic contract, report its supported targets and operations, and fail visibly when it cannot preserve required behavior. Candidate target support in upstream documentation is not proof of Saenvar ABI, freestanding, debug-information, or hardware-access requirements. Tool and dependency versions must be pinned and reviewed only after a proposal is approved.
+
+| Strategy | Semantic preservation | Memory / ABI control | Freestanding and hardware | Optimization / portability | Complexity, dependencies, license, maintenance | Indicative engineering effort |
+|---|---|---|---|---|---|---|
+| LLVM | Strong if Saenvar lowers only semantics represented faithfully and verifies the boundary; mapping and optimization legality remain Saenvar responsibilities. | Target machine APIs expose object generation; ABI and data layout must be selected explicitly and validated. | Broad target infrastructure is documented, but target availability does not prove startup-free or device-level behavior. | Mature optimization infrastructure and broad documented targets, including X86, AArch64, and ARM. | Large C++ ecosystem and build/runtime footprint; Apache-2.0 with LLVM exception. Version integration and deployment need care. | 2–5 engineer-months for a narrow one-target adapter, under assumptions below. |
+| Cranelift | Strong for the subset the adapter can represent; capability gaps must be errors. | ObjectModule documents object output; Saenvar still owns source ABI decisions and must verify target details. | Documented native ISA list includes x86_64 and AArch64; listed set does not include ARM Cortex-M. Freestanding suitability remains unverified. | Native code generation and object construction exist; target breadth is narrower than LLVM's documented target list. | Rust ecosystem dependency; Wasmtime uses it in production, which is useful maturity evidence but not proof for Saenvar AOT. Apache-2.0 with LLVM exception at the cited repository. | 2–5 engineer-months for a narrow one-ISA adapter. |
+| Custom backend | Maximum semantic control in principle, with all correctness obligations owned by Saenvar. | Full control over ABI lowering, data layout, calling conventions, and object details, at high implementation cost. | Can target a small freestanding platform deliberately; hardware support still requires architecture-specific work. | Optimization and target breadth start near zero and grow only through project work. | No external codegen dependency, but very high maintenance and security/correctness burden. Object formats, debug data, relocations, and platform conventions all become project scope. | 8–18 engineer-months for a deliberately narrow x86-64 backend; 24–48+ for broader production scope. |
+| C transpilation | C is not a neutral container for Saenvar semantics. Translation must preserve evaluation, overflow, pointer, volatile, atomic, and error behavior; C undefined behavior can undermine the mapping. | Final ABI and layout are partly delegated to the selected C compiler and its options. | Can reach many native toolchains, but startup-free behavior and hardware access depend on C compiler, target headers, linker, and explicit output. | Inherits C compiler optimizations and target coverage, but generated C can obscure source locations and inhibit some representations. | Low initial emitter complexity; external compiler and linker become required dependencies. C compiler version and flags affect behavior. | 1–3 engineer-months for a restricted emitter, excluding semantic validation and toolchain setup. |
+| Hybrid: Saenvar IR plus replaceable adapter | Keeps language rules and verification in Saenvar while adapters map only supported operations. It cannot eliminate semantic mismatches among backends. | Saenvar defines ABI-facing contracts; each adapter reports and implements its own target details. | Enables staged target coverage; each adapter must explicitly prove the promised execution environment and hardware operations. | Allows more than one codegen path over time; shared IR must not erase distinctions required by a target. | Adds interface and test-matrix cost. Initially an internal boundary, not a stable plugin ABI. | 3–7 engineer-months for contracts plus first narrow adapter, excluding a second backend. |
+
+## Custom backend work breakdown
+
+A backend owned by the project must implement and validate at least instruction selection, register allocation, instruction encoding, calling conventions, object emission, relocations, debug information, and target-specific optimizations. A narrow backend can defer optimizations and debug data, but then its output and diagnostics are correspondingly limited. Linking may remain external; that does not remove object-format and relocation obligations.
+
+## Effort-estimate assumptions
+
+These are planning hypotheses, not measurements or commitments. A range assumes one experienced compiler engineer, a small documented source subset, one initial target, an existing linker, no custom linker, and no work on the frontend, language specification, runtime, or standard library. Estimates may be wrong by at least a factor of two. The custom-backend extended range includes production-oriented debug information and additional targets. The hybrid estimate includes interface contracts and one adapter; it does not mean backend replacement will be easy.
+
+## Trade-offs and review direction
+
+**PROPOSED:** preserve Saenvar's own typed semantic representation and a small internal backend interface. Evaluate LLVM as the first adapter candidate because of its documented target breadth and object-generation facilities. Keep Cranelift as a focused alternative experiment. C translation may help validate a very small subset but must not be treated as semantic authority. Defer a custom backend unless a concrete target or semantic need cannot be met and the project has capacity to own the full code-generation stack.
+
+Backend replacement can require new lowering, ABI rules, target-specific intrinsics, debug mapping, object emission, and revised conformance tests. The interface should expose differences and reject unsupported requirements rather than promise a trivial swap.
+
+## Research register
+
+All pages below were consulted 2026-12-26. Repository branch pages are living sources; the applicable release and dependency graph must be recorded when any experiment is approved.
+
+| Official source | Evidence used | Limitations |
+|---|---|---|
+| [LLVM Getting Started](https://llvm.org/docs/GettingStarted.html), [CMake](https://llvm.org/docs/CMake.html), [C target API](https://llvm.org/doxygen/group__LLVMCTarget.html), [Developer Policy](https://llvm.org/docs/DeveloperPolicy.html) | Host/build prerequisites, target list, C target-machine object APIs, license. | Does not establish Saenvar lowering correctness, ABI details, or behavior on every target. |
+| [Cranelift README](https://github.com/bytecodealliance/wasmtime/blob/main/cranelift/README.md), [Wasmtime platform support](https://github.com/bytecodealliance/wasmtime/blob/main/docs/stability-platform-support.md), [ObjectModule API](https://docs.rs/cranelift-object/latest/cranelift_object/struct.ObjectModule.html), [Wasmtime license](https://github.com/bytecodealliance/wasmtime/blob/main/LICENSE) | Role in Wasmtime, documented ISA set, native object-module API, repository license. | Wasmtime use is not proof of Saenvar AOT, freestanding, or debug requirements. docs.rs latest is a moving alias. |
+| [Clang command guide](https://clang.llvm.org/docs/CommandGuide/clang.html) and [user manual](https://clang.llvm.org/docs/UsersManual.html) | C toolchain can serve as a possible transpilation consumer; target/driver options and dependencies need explicit configuration. | Does not validate any Saenvar-to-C translation. |
+
+No target experiment or artifact inspection has been performed. Exact versions, platform ABI details, licensing of a concrete dependency closure, and integration behavior remain evidence gaps.

@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  feature-off:
+    name: Rust workspace without LLVM
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install pinned Rust components
+        shell: pwsh
+        run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy --target x86_64-pc-windows-msvc
+
+      - name: Fetch lockfile dependencies
+        shell: pwsh
+        run: cargo +1.100.1 fetch --locked
+
+      - name: Check
+        shell: pwsh
+        run: cargo +1.100.1 check --workspace --all-targets --locked --offline
+
+      - name: Test debug
+        shell: pwsh
+        run: cargo +1.100.1 test --workspace --all-targets --locked --offline
+
+      - name: Test release
+        shell: pwsh
+        run: cargo +1.100.1 test --workspace --all-targets --release --locked --offline
+
+      - name: Format
+        shell: pwsh
+        run: cargo +1.100.1 fmt --all --check
+
+      - name: Clippy
+        shell: pwsh
+        run: cargo +1.100.1 clippy --workspace --all-targets --locked --offline -- -D warnings
+
+      - name: Release build
+        shell: pwsh
+        run: cargo +1.100.1 build --workspace --release --locked --offline
+
+      - name: Dependency tree
+        shell: pwsh
+        run: cargo +1.100.1 tree --workspace --locked --offline

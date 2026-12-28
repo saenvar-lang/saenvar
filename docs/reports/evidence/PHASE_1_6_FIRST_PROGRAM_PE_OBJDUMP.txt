@@ -1,0 +1,60 @@
+
+<repo>\target\phase16-evidence\cli\first_program.exe:	file format coff-x86-64
+
+Disassembly of section .text:
+
+0000000140001000 <.text>:
+140001000: c7 01 2a 00 00 00           	movl	$0x2a, (%rcx)
+140001006: 31 c0                       	xorl	%eax, %eax
+140001008: c3                          	retq
+140001009: cc                          	int3
+14000100a: cc                          	int3
+14000100b: cc                          	int3
+14000100c: cc                          	int3
+14000100d: cc                          	int3
+14000100e: cc                          	int3
+14000100f: cc                          	int3
+140001010: 48 83 ec 28                 	subq	$0x28, %rsp
+140001014: 48 8d 0d e5 1f 00 00        	leaq	0x1fe5(%rip), %rcx      # 0x140003000
+14000101b: e8 e0 ff ff ff              	callq	0x140001000 <.text>
+140001020: 83 f8 01                    	cmpl	$0x1, %eax
+140001023: 74 10                       	je	0x140001035 <.text+0x35>
+140001025: 85 c0                       	testl	%eax, %eax
+140001027: 75 28                       	jne	0x140001051 <.text+0x51>
+140001029: 8b 0d d1 1f 00 00           	movl	0x1fd1(%rip), %ecx      # 0x140003000
+14000102f: ff 15 5b 10 00 00           	callq	*0x105b(%rip)           # 0x140002090
+140001035: 48 8d 0d c4 0f 00 00        	leaq	0xfc4(%rip), %rcx       # 0x140002000
+14000103c: ba 1c 00 00 00              	movl	$0x1c, %edx
+140001041: e8 2a 00 00 00              	callq	0x140001070 <.text+0x70>
+140001046: b9 01 00 00 e0              	movl	$0xe0000001, %ecx       # imm = 0xE0000001
+14000104b: ff 15 3f 10 00 00           	callq	*0x103f(%rip)           # 0x140002090
+140001051: 48 8d 0d c8 0f 00 00        	leaq	0xfc8(%rip), %rcx       # 0x140002020
+140001058: ba 22 00 00 00              	movl	$0x22, %edx
+14000105d: e8 0e 00 00 00              	callq	0x140001070 <.text+0x70>
+140001062: b9 02 00 00 e0              	movl	$0xe0000002, %ecx       # imm = 0xE0000002
+140001067: ff 15 23 10 00 00           	callq	*0x1023(%rip)           # 0x140002090
+14000106d: cc                          	int3
+14000106e: cc                          	int3
+14000106f: cc                          	int3
+140001070: 56                          	pushq	%rsi
+140001071: 57                          	pushq	%rdi
+140001072: 48 83 ec 28                 	subq	$0x28, %rsp
+140001076: 89 d6                       	movl	%edx, %esi
+140001078: 48 89 cf                    	movq	%rcx, %rdi
+14000107b: c7 05 7f 1f 00 00 00 00 00 00       	movl	$0x0, 0x1f7f(%rip) # 0x140003004
+140001085: b9 f4 ff ff ff              	movl	$0xfffffff4, %ecx       # imm = 0xFFFFFFF4
+14000108a: ff 15 08 10 00 00           	callq	*0x1008(%rip)           # 0x140002098
+140001090: 48 8d 48 ff                 	leaq	-0x1(%rax), %rcx
+140001094: 48 83 f9 fd                 	cmpq	$-0x3, %rcx
+140001098: 77 20                       	ja	0x1400010ba <.text+0xba>
+14000109a: 48 c7 44 24 20 00 00 00 00  	movq	$0x0, 0x20(%rsp)
+1400010a3: 4c 8d 0d 5a 1f 00 00        	leaq	0x1f5a(%rip), %r9       # 0x140003004
+1400010aa: 48 89 c1                    	movq	%rax, %rcx
+1400010ad: 48 89 fa                    	movq	%rdi, %rdx
+1400010b0: 41 89 f0                    	movl	%esi, %r8d
+1400010b3: ff 15 e7 0f 00 00           	callq	*0xfe7(%rip)            # 0x1400020a0
+1400010b9: 90                          	nop
+1400010ba: 48 83 c4 28                 	addq	$0x28, %rsp
+1400010be: 5f                          	popq	%rdi
+1400010bf: 5e                          	popq	%rsi
+1400010c0: c3                          	retq

@@ -1,0 +1,10 @@
+const BASE: i32 = 20;
+const TOTAL: i32 = BASE + 22;
+
+fn answer() -> i32 {
+    return TOTAL;
+}
+
+fn main() -> i32 {
+    return answer();
+}

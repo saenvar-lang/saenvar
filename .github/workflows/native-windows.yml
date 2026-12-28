@@ -1,0 +1,119 @@
+name: Native Windows validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-native:
+    runs-on: windows-2025
+    timeout-minutes: 120
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install pinned Rust components
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "SAENVAR_RUSTUP_HOME=$env:USERPROFILE\.rustup" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "SAENVAR_CARGO_HOME=$env:USERPROFILE\.cargo" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Download and verify LLVM archive
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $archiveName = 'clang+llvm-22.1.8-x86_64-pc-windows-msvc.tar.xz'
+          $archivePath = Join-Path $env:RUNNER_TEMP $archiveName
+          $url = 'https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/' + $archiveName
+          Invoke-WebRequest -Uri $url -OutFile $archivePath
+          $expected = 'd96c2cc1736f4eb7fa43cb9bbdf56d93551a9ae0a9aadb9c99c3c3b2b712a234'
+          $observed = (Get-FileHash -LiteralPath $archivePath -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($observed -cne $expected) { throw 'LLVM 22.1.8 archive hash mismatch.' }
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/provision-llvm.ps1 -ArchivePath $archivePath
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify SDK and LLVM selection
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sdk = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits/10/Lib/10.0.26100.0/um/x64/kernel32.lib'
+          if (-not (Test-Path -LiteralPath $sdk -PathType Leaf)) { throw 'Required Windows SDK 10.0.26100.0 was not found; refusing a fallback.' }
+          $llvm = Join-Path $env:GITHUB_WORKSPACE '.toolchains/llvm/22.1.8/clang+llvm-22.1.8-x86_64-pc-windows-msvc/bin/llvm-config.exe'
+          $version = (& $llvm --version | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0 -or $version -cne '22.1.8') { throw 'LLVM version check failed.' }
+
+      - name: Fetch locked Cargo dependencies
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          & .\tools\saenvar-env.ps1 fetch --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: LLVM-enabled check, tests, format, Clippy, and build
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $commands = @(
+            @('check', '--workspace', '--all-targets', '--locked', '--offline', '--features', 'saenvar-driver/llvm'),
+            @('test', '--workspace', '--all-targets', '--locked', '--offline', '--features', 'saenvar-driver/llvm'),
+            @('test', '--workspace', '--all-targets', '--release', '--locked', '--offline', '--features', 'saenvar-driver/llvm'),
+            @('fmt', '--all', '--check'),
+            @('clippy', '--workspace', '--all-targets', '--locked', '--offline', '--features', 'saenvar-driver/llvm', '--', '-D', 'warnings'),
+            @('build', '--workspace', '--release', '--locked', '--offline', '--features', 'saenvar-driver/llvm'),
+            @('tree', '--workspace', '--locked', '--offline', '--features', 'saenvar-driver/llvm')
+          )
+          foreach ($arguments in $commands) {
+            & .\tools\saenvar-env.ps1 @arguments
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Explicitly run LLVM native harness in isolated source snapshot
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $shadow = Join-Path $env:RUNNER_TEMP 'saenvar-native-harness-source'
+          New-Item -ItemType Directory -Path $shadow | Out-Null
+          $archive = Join-Path $env:RUNNER_TEMP 'saenvar-source.tar'
+          git archive --format=tar --output=$archive HEAD
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          tar.exe -xf $archive -C $shadow
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Junction -Path (Join-Path $shadow '.toolchains') -Target (Join-Path $env:GITHUB_WORKSPACE '.toolchains') | Out-Null
+          Push-Location $shadow
+          try {
+            $ErrorActionPreference = 'Continue'
+            & .\tools\saenvar-env.ps1 test -p saenvar-backend-llvm --features llvm --test native_harness '--' --ignored --nocapture
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          finally {
+            Pop-Location
+          }
+
+      - name: Build and run the first standalone program
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          & .\tools\saenvar-env.ps1 run --package saenvar-driver --features llvm '--' build examples/first_program.saen -O2 -o target/ci-first-program.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & .\target\ci-first-program.exe
+          $observed = $LASTEXITCODE
+          if ($observed -ne 42) { throw "Expected native process status 42; observed $observed." }
+
+      - name: Inspect standalone PE imports and architecture
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $readobj = Join-Path $env:GITHUB_WORKSPACE '.toolchains/llvm/22.1.8/clang+llvm-22.1.8-x86_64-pc-windows-msvc/bin/llvm-readobj.exe'
+          $inspection = & $readobj --file-headers --coff-imports target/ci-first-program.exe | Out-String
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($inspection -notmatch 'IMAGE_FILE_MACHINE_AMD64|Machine:.*0x8664') { throw 'PE is not AMD64.' }
+          if ($inspection -notmatch 'KERNEL32\.dll') { throw 'Expected kernel32.dll import was not observed.' }
+          if ($inspection -match 'LLVM-C\.dll|clang|saenvar.*harness') { throw 'Unexpected compiler or harness import was observed.' }

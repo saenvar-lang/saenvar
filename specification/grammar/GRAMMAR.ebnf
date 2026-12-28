@@ -1,0 +1,48 @@
+(* Saenvar Core 0.1 grammar. Approved only for SR-SYN-001 through SR-SYN-008.
+   Notation: quoted text is a terminal; comma means sequence; | means choice;
+   [ ... ] means optional; { ... } means zero or more; parentheses group;
+   each production ends with semicolon. EBNF comments use (* ... *).
+   identifier, integer_literal, boolean_literal, and whitespace/comment removal
+   are defined in LEXICAL_GRAMMAR.md. EOF is a lexer-provided terminal. *)
+
+source_file = { const_declaration }, { function_declaration }, EOF ;
+
+const_declaration = "const", identifier, ":", type, "=", expression, ";" ;
+
+function_declaration = "fn", identifier, "(", [ parameter_list ], ")",
+                       "->", type, block ;
+parameter_list = parameter, { ",", parameter } ;
+parameter = identifier, ":", type ;
+
+type = integer_type | "bool" | "unit" ;
+integer_type = "i8" | "i16" | "i32" | "i64"
+             | "u8" | "u16" | "u32" | "u64"
+             | "isize" | "usize" ;
+
+block = "{", { block_item }, "}" ;
+block_item = local_binding | assignment_statement | call_statement
+           | return_statement | if_statement | while_statement
+           | break_statement | continue_statement | block ;
+local_binding = ("let" | "var"), identifier, [ ":", type ], "=", expression, ";" ;
+assignment_statement = identifier, "=", expression, ";" ;
+call_statement = direct_call, ";" ;
+return_statement = "return", [ expression ], ";" ;
+if_statement = "if", expression, block, [ "else", block ] ;
+while_statement = "while", expression, block ;
+break_statement = "break", ";" ;
+continue_statement = "continue", ";" ;
+
+expression = logical_or ;
+logical_or = logical_and, { "||", logical_and } ;
+logical_and = equality, { "&&", equality } ;
+equality = comparison, [ ("==" | "!="), comparison ] ;
+comparison = additive, [ ("<" | "<=" | ">" | ">="), additive ] ;
+additive = multiplicative, { ("+" | "-"), multiplicative } ;
+multiplicative = unary, { ("*" | "/" | "%"), unary } ;
+unary = ("!" | "-"), unary | primary ;
+primary = integer_literal | boolean_literal | unit_literal
+        | identifier_primary | "(", expression, ")" ;
+unit_literal = "(", ")" ;
+identifier_primary = identifier, [ "(", [ argument_list ], ")" ] ;
+direct_call = identifier, "(", [ argument_list ], ")" ;
+argument_list = expression, { ",", expression } ;

@@ -1,0 +1,6 @@
+Crate,File,UnsafeBlockCount,Boundary,OwnershipOrInvariant,ReviewEvidence
+saenvar-codegen,compiler/backend/core/src/lib.rs,0,Backend-independent safe Rust,#![forbid(unsafe_code)],Cargo check and Clippy with warnings denied
+saenvar-backend-llvm,compiler/backend/llvm/src/ffi.rs,56,Private LLVM C API facade only,NonNull handles; Engine Drop releases builder/module/layout/machine/context in dependency-safe order; RAII wrappers release pass options and LLVM messages; SAFETY comments accompany raw operations,Feature-enabled compilation and 7 backend tests; source audit
+saenvar-backend-llvm,compiler/backend/llvm/src/lowering.rs,0,Safe lowering code,Crate-level deny(unsafe_code); all raw references remain in ffi module,Feature-enabled Clippy with warnings denied
+saenvar-backend-llvm,compiler/backend/llvm/tests/backend_tests.rs,0,Safe tests,No raw pointer operations,Feature-enabled test suite
+saenvar-backend-llvm,compiler/backend/llvm/tests/native_harness.rs,0,Process and filesystem test harness,Standard-library child process API only; no Rust unsafe,132 native O0/O2 executions plus reproducibility runs

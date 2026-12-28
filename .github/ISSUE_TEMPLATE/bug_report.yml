@@ -1,0 +1,52 @@
+name: Bug report
+description: Report a reproducible issue in the experimental compiler subset.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Do not include credentials, private paths, or sensitive vulnerability details. This public issue form is not for security reports. A private security reporting channel has not been established; do not post vulnerability details here.
+  - type: input
+    id: version
+    attributes:
+      label: Saenvar version
+      description: Include the exact `saenvarc --version` output, if available.
+      placeholder: 0.1.0-prealpha.1
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: Target and toolchain
+      description: Include Windows version, Rust/Cargo, LLVM, and SDK versions when relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      description: Provide a minimal source example and exact command.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed behavior
+      description: Include the diagnostic code and process status where applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized logs
+      description: Remove usernames, absolute paths, tokens, and unrelated local data before posting.
+      render: text
+    validations:
+      required: false

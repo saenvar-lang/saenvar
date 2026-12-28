@@ -1,0 +1,11 @@
+Package,Version,Relationship,LicenseMetadata,CargoRegistryChecksum,Purpose
+LLVM distribution,22.1.8,local native toolchain,Apache-2.0 WITH LLVM-exception,archive SHA-256 d96c2cc1736f4eb7fa43cb9bbdf56d93551a9ae0a9aadb9c99c3c3b2b712a234; LLVM Support/LICENSE.TXT SHA-256 54cbc326a78b9400065bfc5830a57fdcdaf808286d4ac35d8a9e324aa77b7241,LLVM-C.lib import library and LLVM-C.dll for the explicitly enabled optional backend
+llvm-sys,221.1.3,direct optional,MIT,d9e9601c284001a01513c866b656d5fe2e569779189fe5812696e56bf9665c95,LLVM C API declarations; no-llvm-linking suppresses automatic native link selection
+anyhow,1.0.105,transitive,MIT OR Apache-2.0,2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902,llvm-sys build support
+cc,1.16.0,transitive,MIT OR Apache-2.0,7739e4728d64ba8d226aaa7b43327ae0f9c96845bd55e846e2611132900b3be4,llvm-sys build support
+find-msvc-tools,0.1.18,transitive,MIT OR Apache-2.0,4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1,MSVC discovery helper for dependency build tooling
+lazy_static,1.5.1,transitive,MIT OR Apache-2.0,20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb,llvm-sys support
+libc,0.2.192,transitive,MIT OR Apache-2.0,8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308,platform C ABI declarations used by bindings
+regex-lite,0.1.9,transitive,MIT OR Apache-2.0,cab834c73d247e67f4fae452806d17d3c7501756d98c8808d7c9c7aa7d18f973,llvm-sys build support
+semver,1.0.28,transitive,MIT OR Apache-2.0,8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd,LLVM version validation support
+shlex,2.0.1,transitive,MIT OR Apache-2.0,f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba,llvm-sys build support

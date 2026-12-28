@@ -1,0 +1,17 @@
+CoreIRConcept,LLVMRepresentation,CheckedBehavior,SourceTypeDistinction,EvidenceCases
+Constant,LLVMConstInt or LLVMAddGlobal,Frontend-validated compile-time value,Exact TypeId selects width and signedness,NATIVE-TYP-I8-MIN;NATIVE-TYP-U64-MAX
+MutableSlot,LLVMBuildAlloca plus LLVMBuildLoad2 and LLVMBuildStore,No extra runtime check beyond verified source semantics,Slot retains exact IR TypeId,NATIVE-MUTABLE-SLOT;NATIVE-SHADOWING
+CheckedAdd,Sign/zero extend to 2N; LLVMBuildAdd; range compare; conditional branch,Success only when the mathematical result fits the source domain,Signed and unsigned bounds differ,CORE01-EXEC-001;NATIVE-U8-ADD-OVERFLOW;NATIVE-U64-ADD-OVERFLOW
+CheckedSubtract,Sign/zero extend to 2N; LLVMBuildSub; range compare; conditional branch,Out-of-domain results branch to ArithmeticFailure,Signed and unsigned lower bounds differ,NATIVE-I8-SUB-UNDERFLOW;NATIVE-U64-SUB-UNDERFLOW
+CheckedMultiply,Sign/zero extend to 2N; LLVMBuildMul; range compare; conditional branch,Out-of-domain results branch to ArithmeticFailure,Signed and unsigned upper/lower bounds differ,NATIVE-I16-MUL-OVERFLOW;NATIVE-I64-MUL-OVERFLOW;NATIVE-U64-MUL-OVERFLOW
+CheckedSignedNegation,Sign extend to 2N; LLVMBuildSub from wide zero; compare against source bounds,Minimum signed value branches to ArithmeticFailure,Only signed integer TypeIds,CORE01-EXEC-002
+SignedDivision,LLVMBuildSDiv after divisor and minimum/-1 branches,Zero and minimum/-1 fail before division,Only signed integer TypeIds,CORE01-EXEC-003;CORE01-EXEC-005;NATIVE-I64-DIV-MIN-MINUS1
+UnsignedDivision,LLVMBuildUDiv after divisor-zero branch,Zero fails before division,Only unsigned integer TypeIds,NATIVE-U64-DIVISION
+SignedRemainder,LLVMBuildSRem after divisor and minimum/-1 branches,Zero and minimum/-1 fail before remainder,Truncation and dividend-sign remainder semantics,CORE01-EXEC-003;NATIVE-I64-REM-MIN-MINUS1
+UnsignedRemainder,LLVMBuildURem after divisor-zero branch,Zero fails before remainder,Unsigned comparison and remainder semantics,CORE01-EXEC-004;NATIVE-U64-REMAINDER
+IntegerComparison,LLVMBuildICmp with signed or unsigned predicate,No arithmetic failure path,Predicate derives from exact signedness,CORE01-EXEC-008;NATIVE-UNSIGNED-COMPARISON
+BooleanShortCircuit,LLVM branches and merge blocks,Right operand only executes on the required edge,Boolean values use i1,CORE01-EXEC-006;NATIVE-SHORT-CIRCUIT-OR
+DirectCall,LLVMBuildCall2 to predeclared private function,Nonzero status propagates before output load,Call signature retains source types and unit elision,CORE01-EXEC-007;NATIVE-NESTED-FAILURE;NATIVE-MUTUAL-RECURSION
+SuccessResult,Read output only in the explicit success block,Failure edge cannot observe a normal result,IR verifier guarantees edge availability,CORE01-EXEC-001;CORE01-EXEC-007
+MergeValue,LLVMBuildPhi plus LLVMAddIncoming,Incoming values match actual LLVM predecessor blocks,Exact LLVM value type is checked,CORE01-EXEC-008;NATIVE-NESTED-LOOPS
+ArithmeticFailure,Private call status 1 and explicit failure branch,No result is written or exposed after failure,Not a language value or public exit code,CORE01-EXEC-004;CORE01-EXEC-005;NATIVE-NESTED-FAILURE

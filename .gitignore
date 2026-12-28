@@ -1,0 +1,61 @@
+# Editor and operating-system state
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+*.swp
+*.swo
+*~
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+**/.aws/credentials
+**/.config/gh/hosts.yml
+**/credentials.json
+**/id_rsa
+**/id_ed25519
+**/*.pem
+**/*.p12
+**/*.pfx
+**/*.private
+**/*.secret
+**/*.secrets
+
+# Local caches and logs
+**/.cache/
+
+# Generated build and test output (root-level directories only)
+/build/
+/dist/
+/out/
+/target/
+/coverage/
+
+# Native build artifacts
+*.obj
+*.o
+*.exe
+*.dll
+*.so
+*.dylib
+*.lib
+*.a
+*.pdb
+*.ilk
+*.exp
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# Phase 0.5 local toolchain cache and generated experiment outputs
+.toolchains/
+experiments/phase_0_5/**/target/
+experiments/phase_0_5/**/artifacts/
+experiments/phase_0_5/**/.cache/

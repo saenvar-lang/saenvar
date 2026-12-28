@@ -1,0 +1,15 @@
+fn main() -> i32 {
+    var index: i32 = 0;
+    var sum: i32 = 0;
+    while index < 8 {
+        index = index + 1;
+        if index == 3 {
+            continue;
+        }
+        if index == 7 {
+            break;
+        }
+        sum = sum + index;
+    }
+    return sum;
+}

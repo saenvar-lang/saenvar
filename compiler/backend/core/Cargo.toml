@@ -1,0 +1,13 @@
+[package]
+name = "saenvar-codegen"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+saenvar-ir = { path = "../../ir" }
+saenvar-lexer = { path = "../../frontend/lexer" }
+
+[lints]
+workspace = true

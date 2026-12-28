@@ -1,0 +1,22 @@
+[workspace]
+members = [
+    "compiler/frontend/ast",
+    "compiler/frontend/lexer",
+    "compiler/frontend/parser",
+    "compiler/ir",
+    "compiler/backend/core",
+    "compiler/backend/llvm",
+    "compiler/driver",
+    "compiler/semantic",
+    "compiler/semantic/types",
+]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+license = "Apache-2.0"
+rust-version = "1.100"
+version = "0.1.0-prealpha.1"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"

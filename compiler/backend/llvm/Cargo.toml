@@ -1,0 +1,25 @@
+[package]
+name = "saenvar-backend-llvm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+build = "build.rs"
+
+[features]
+default = []
+llvm = ["dep:llvm-sys"]
+
+[dependencies]
+saenvar-codegen = { path = "../core" }
+saenvar-ir = { path = "../../ir" }
+saenvar-lexer = { path = "../../frontend/lexer" }
+saenvar-sema = { path = "../../semantic" }
+saenvar-types = { path = "../../semantic/types" }
+llvm-sys = { version = "=221.1.3", features = ["strict-versioning", "no-llvm-linking"], optional = true }
+
+[dev-dependencies]
+saenvar-parser = { path = "../../frontend/parser" }
+
+[lints.rust]
+unsafe_code = "deny"

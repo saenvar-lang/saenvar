@@ -1,0 +1,15 @@
+[package]
+name = "saenvar-types"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+saenvar-ast = { path = "../../frontend/ast" }
+saenvar-lexer = { path = "../../frontend/lexer" }
+saenvar-parser = { path = "../../frontend/parser" }
+saenvar-sema = { path = ".." }
+
+[lints]
+workspace = true

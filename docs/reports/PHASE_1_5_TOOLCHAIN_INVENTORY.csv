@@ -1,0 +1,13 @@
+Tool,Version,PathOrIdentity,SHA256,Role
+rustc,1.100.1,.toolchains/rustup/toolchains/1.100.1-x86_64-pc-windows-msvc,not individually recorded,Compiler toolchain already validated in Phase 0.5
+cargo,1.100.1,.toolchains/rustup/toolchains/1.100.1-x86_64-pc-windows-msvc,not individually recorded,Offline workspace and lockfile operations
+llvm-config,22.1.8,.toolchains/llvm/22.1.8/clang+llvm-22.1.8-x86_64-pc-windows-msvc/bin/llvm-config.exe,distribution archive hash recorded in Phase 0.5 manifest,Build-script version and identity check
+clang-cl,22.1.8,.toolchains/llvm/22.1.8/clang+llvm-22.1.8-x86_64-pc-windows-msvc/bin/clang-cl.exe,distribution archive hash recorded in Phase 0.5 manifest,Test-only harness compilation
+lld-link,22.1.8,.toolchains/llvm/22.1.8/clang+llvm-22.1.8-x86_64-pc-windows-msvc/bin/lld-link.exe,distribution archive hash recorded in Phase 0.5 manifest,Test-only object link
+llvm-readobj,22.1.8,.toolchains/llvm/22.1.8/clang+llvm-22.1.8-x86_64-pc-windows-msvc/bin/llvm-readobj.exe,distribution archive hash recorded in Phase 0.5 manifest,Object header, section, symbol, and relocation inspection
+llvm-objdump,22.1.8,.toolchains/llvm/22.1.8/clang+llvm-22.1.8-x86_64-pc-windows-msvc/bin/llvm-objdump.exe,distribution archive hash recorded in Phase 0.5 manifest,Native code inspection
+llvm-nm,22.1.8,.toolchains/llvm/22.1.8/clang+llvm-22.1.8-x86_64-pc-windows-msvc/bin/llvm-nm.exe,distribution archive hash recorded in Phase 0.5 manifest,Defined and undefined symbol inspection
+LLVM-C.lib,22.1.8,.toolchains/llvm/22.1.8/clang+llvm-22.1.8-x86_64-pc-windows-msvc/lib/LLVM-C.lib,8ca886fd2f0530bf9138d66947b7116382186778307cf220d52c0889d9da2b23,Explicit import library selected by build.rs
+LLVM-C.dll,22.1.8,.toolchains/llvm/22.1.8/clang+llvm-22.1.8-x86_64-pc-windows-msvc/bin/LLVM-C.dll,33d7f6e569dbcf119d3789a5662b6ba43a6f88f4f0c6df3a95ea27c668118356,Runtime LLVM C API; loaded canonical path is checked
+LLVM distribution license,Apache-2.0 WITH LLVM-exception,.toolchains/llvm/22.1.8/clang+llvm-22.1.8-x86_64-pc-windows-msvc/include/llvm/Support/LICENSE.TXT,54cbc326a78b9400065bfc5830a57fdcdaf808286d4ac35d8a9e324aa77b7241,Observed local distribution license text; no project license is adopted
+MSVC SDK libraries,10.0.26100.0,<WINDOWS_SDK_ROOT>\Lib\10.0.26100.0\um\x64\kernel32.lib,system installation not copied,Used by private native harness only
