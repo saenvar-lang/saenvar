@@ -1,6 +1,6 @@
 # Saenvar Core 0.1 Conformance Cases
 
-**Status: PARTIALLY EXECUTED.** The files define the 44 Core 0.1 cases. Lexer and parser integration tests execute the 16 authorized lexical and syntactic cases. Phase 1.2 semantic tests execute five approved scope/function cases for name resolution and loop context; they do not validate types or provide a compiler driver.
+**Status: PARTIALLY EXECUTED.** The files define the 44 Core 0.1 cases. Phases 1.0 through 1.7 execute 42 cases within bounded lexical, syntactic, semantic, type, operation, entry-point, and safety-boundary scopes. Two profile-related cases remain `NOT_RUN` because profile semantics are not defined.
 
 ## Files and identifiers
 
@@ -10,11 +10,11 @@
 
 ## Status
 
-The eight lexical, eight syntactic, and five scope/function cases are `PASS`. The other 23 cases remain `NOT_RUN`. `EXPECTED_ACCEPT` and `EXPECTED_REJECT` in those remaining rows describe unexecuted expectations. Runtime outcomes such as `ArithmeticFailure` and nontermination are semantic proposals, not observations.
+The matrix records 42 `PASS` cases and two `NOT_RUN` cases (`CORE01-SAFE-004` and `CORE01-PROFILE-001`). Those two cases require profile definitions that remain outside the approved scope. Runtime observations are limited to the specific native test cases and target documented in the Phase 1.5 and 1.6 reports.
 
 ## Category coverage
 
-| Category | Proposed count | Minimum requested |
+| Category | Case count | Minimum requested |
 |---|---:|---:|
 | Lexer | 8 | 8 |
 | Parser | 8 | 8 |
@@ -24,7 +24,7 @@ The eight lexical, eight syntactic, and five scope/function cases are `PASS`. Th
 | Safety and negative boundaries | 6 | 4 |
 | **Total** | **44** | **40** |
 
-Phase 1.2 conformance asserts resolved symbol identities, namespace, diagnostic codes and spans, and loop-target results for the five passed cases. An accepted result means only that the authorized semantic subset completed; it does not establish type correctness or executable behavior.
+Conformance tests assert the properties listed by each case, including symbol resolution, diagnostic codes and spans, parser recovery, and the exact approved rejection fixtures. A passed case supports only its stated bounded rule and does not establish complete memory safety or conformance to the whole Core 0.1 proposal.
 
 ## Future runner expectations
 

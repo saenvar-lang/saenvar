@@ -1,18 +1,18 @@
 # Saenvar Specification
 
-**Status: PARTIALLY APPROVED.** SR-LEX-001 through SR-LEX-008 and SR-SYN-001 through SR-SYN-008 are approved and implemented for Phases 1.0 and 1.1. SR-SCOPE-001 through SR-SCOPE-003 and SR-FN-001 through SR-FN-002 are approved and implemented for bounded Phase 1.2 name resolution and loop context. The remaining 23 rules remain proposed; type checking, constant evaluation, and reachability are not implemented.
+**Status: PARTIALLY APPROVED.** The bounded rules for Phases 1.0 through 1.7 are approved within their documented scopes. This includes the type checker and bounded constant evaluation from Phase 1.3, runtime operations from Phase 1.5, executable entry validation from Phase 1.6, and four Core 0.1 safety-boundary rules from Phase 1.7. The rule registry contains 42 `APPROVED` and two `PROPOSED` rules; approval does not claim complete memory safety.
 
 ## Core 0.1 candidate
 
 - [CORE_0_1.md](CORE_0_1.md) defines the partially approved scope and its maturity boundaries.
-- [RULE_REGISTRY.md](RULE_REGISTRY.md) assigns `SR-*` identifiers; 21 bounded lexical, syntactic, scope, and function rules are `APPROVED`, and the other 23 are `PROPOSED`.
-- [grammar/](grammar/) contains the partially approved source, lexical, and bounded syntactic definitions; only the five named scope/function rules are approved semantically.
+- [RULE_REGISTRY.md](RULE_REGISTRY.md) assigns `SR-*` identifiers; 42 rules are `APPROVED` within their bounded scopes, and two profile-related rules are `PROPOSED`.
+- [grammar/](grammar/) contains the approved lexical and syntactic definitions and their semantic interfaces; current rule approvals and their bounded scopes are listed in the registry.
 - [type-system/](type-system/) contains primitive types, type rules, conversions, and bindings.
 - [execution-model/](execution-model/) contains expression, integer, scope, function, control-flow, and entry-point proposals.
 - [memory-model/](memory-model/) and [profiles/](profiles/) define future-oriented boundaries; they do not claim a complete safety or profile implementation.
 - [DIAGNOSTICS.md](DIAGNOSTICS.md) defines the adopted lexical/parser diagnostic IDs and remaining candidate diagnostic records.
 - [CONFORMANCE_STRATEGY.md](CONFORMANCE_STRATEGY.md) gives the proposed review-to-validation flow.
-- [../tests/conformance/](../tests/conformance/) contains 44 cases: eight lexical, eight syntactic, and five scope/function cases `PASS`; the remaining 23 are `NOT_RUN`.
+- [../tests/conformance/](../tests/conformance/) contains 44 cases: 42 are `PASS` and two profile-related cases are `NOT_RUN`.
 
 ## Existing conceptual references
 

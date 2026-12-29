@@ -2,6 +2,13 @@
 
 Notable project changes are recorded here. This file began with Phase 0.1.
 
+## 2026-12-29 — Phase 1.7 — PASS
+
+- Homologated SR-SAFE-001 through SR-SAFE-004 and CORE01-SAFE-001, CORE01-SAFE-002, CORE01-SAFE-003, and CORE01-SAFE-005 for the bounded current Core 0.1 subset. The official totals are 42 `APPROVED` rules and two `PROPOSED`, with 42 `PASS` cases and two `NOT_RUN`.
+- Preserved parser and semantic conformance regression tests from the isolated Phase 1.7 review. For CORE01-SAFE-001 only, the required SAEN-PAR-002 diagnostic at `[27,34)` is accompanied by two documented SAEN-PAR-001 recovery diagnostics; this is not a general conformance tolerance.
+- The safety-boundary review does not establish complete memory safety and does not prohibit compiler-internal pointer, storage, allocation, or backend FFI mechanisms. SR-SAFE-005 and SR-PROFILE-001 remain proposed.
+- See `docs/reports/PHASE_1_7_REPORT.md` for test commands, native harness evidence, diagnostic details, file hashes, and limitations.
+
 ## 2026-12-28 — Phase 1.6.1 — PARTIAL, publication preparation only
 
 - Prepared the candidate version `0.1.0-prealpha.1`, public README, Quick Start, release notes, license comparison, and reproduction guidance. No project license was selected and no release/tag was created.

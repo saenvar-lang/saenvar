@@ -1,8 +1,8 @@
 # Traceability Matrix
 
-**Status: PARTIALLY IMPLEMENTED.** This matrix links design principles to use cases, requirements, draft RFCs, and validation evidence. Thirty-eight bounded lexical, syntactic, name-resolution, type, structural-reachability, runtime-operation, and executable-entry rules are approved and implemented; six rules retain their proposed status.
+**Status: PARTIALLY IMPLEMENTED.** This matrix links design principles to use cases, requirements, draft RFCs, and validation evidence. Forty-two bounded rules are approved and two remain proposed. The Phase 1.7 overlay records four approved safety-boundary rules and four passing cases for the current Core 0.1 subset; this does not establish complete memory safety.
 
-**Phase 1.0–1.6 overlays:** eight lexical, eight syntactic, five name-resolution, eight type, one structural-reachability, and eight bounded runtime-operation cases pass. Phase 1.4 adds structural IR evidence; Phase 1.5 runs runtime cases through a private native harness; Phase 1.6 adds separately identified executable-entry and standalone-driver evidence. Six official safety/profile cases remain `NOT_RUN`.
+**Phase 1.0–1.7 overlays:** 42 of the 44 official cases pass and two profile-related cases remain `NOT_RUN`. Phase 1.4 adds structural IR evidence; Phase 1.5 runs runtime cases through a private native harness; Phase 1.6 adds separately identified executable-entry and standalone-driver evidence; Phase 1.7 validates the four bounded safety-boundary cases. The current subset makes no complete memory-safety claim.
 
 ## Principle-to-validation links
 
@@ -277,4 +277,8 @@ Only SR-EXEC-001 through SR-EXEC-007 are approved by Phase 1.5 evidence. Phase 1
 | PE and dependency boundary | `PHASE_1_6_PE_INSPECTION.csv` | Reference PE is AMD64/console, has the generated startup entry, imports the selected `kernel32.dll`, and has no LLVM-C, CRT, or harness import. |
 | Repeatability | `PHASE_1_6_REPRODUCIBILITY.csv` | Two independent O0 and O2 builds each for return-42, call, and failure programs; functional and byte-level comparisons are recorded separately. |
 
-The official Core 0.1 matrix is unchanged at 38 `PASS` and six `NOT_RUN` cases. SR-EXEC-008 applies only to executable mode for this first hosted target. It does not specify a public ABI or make the target portable.
+At the end of Phase 1.6, the official Core 0.1 matrix had 38 `PASS` and six `NOT_RUN` cases. SR-EXEC-008 applies only to executable mode for this first hosted target. It does not specify a public ABI or make the target portable.
+
+## Phase 1.7 safety-boundary evidence
+
+Phase 1.7 approves SR-SAFE-001 through SR-SAFE-004 within the evaluated Core 0.1 subset and marks CORE01-SAFE-001, CORE01-SAFE-002, CORE01-SAFE-003, and CORE01-SAFE-005 `PASS`. Parser evidence covers the two unsupported type-form fixtures; semantic evidence covers unresolved `allocate` and `asm` names and confirms both spellings remain ordinary identifiers when declared. The additional `SAEN-PAR-001` recovery diagnostics in CORE01-SAFE-001 are accepted only for that fixture, in addition to required `SAEN-PAR-002` at `[27,34)`. SR-SAFE-005 / CORE01-SAFE-004 and SR-PROFILE-001 / CORE01-PROFILE-001 remain proposed and not run. These boundary results do not imply complete memory safety and do not constrain compiler-internal LLVM pointers, storage slots, host allocation, or backend FFI.

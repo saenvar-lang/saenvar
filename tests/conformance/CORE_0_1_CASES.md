@@ -1,6 +1,6 @@
 # Saenvar Core 0.1 Conformance Cases
 
-**Status: PARTIALLY EXECUTED.** CORE01-LEX-001 through CORE01-LEX-008, CORE01-SYN-001 through CORE01-SYN-008, and CORE01-SCOPE-001 through CORE01-FN-002 pass in Phases 1.0 through 1.2. The other 23 cases remain `NOT_RUN`; their expected outcomes remain proposals. Rule and requirement identifiers refer to [the rule registry](../../specification/RULE_REGISTRY.md) and the unchanged Phase 0.2 requirements.
+**Status: PARTIALLY EXECUTED.** Forty-two of the 44 cases are `PASS`; `CORE01-SAFE-004` and `CORE01-PROFILE-001` remain `NOT_RUN` because profile semantics are not defined. Phases 1.0 through 1.7 validate the bounded lexical, syntactic, semantic, type, execution, entry-point, and safety-boundary scope. These results do not establish complete memory safety or conformance to all proposed Core 0.1 behavior. Rule and requirement identifiers refer to [the rule registry](../../specification/RULE_REGISTRY.md) and the unchanged Phase 0.2 requirements.
 
 Each case lists its specification rule, requirement, intended milestone, source input or byte-level input, expected outcome, expected diagnostic when applicable, and status. `SAEN-LEX-001` through `SAEN-LEX-004`, `SAEN-PAR-001`/`002`, and Phase 1.2's SAEN-SEM-001, SAEN-SEM-002, and SAEN-SEM-005 are adopted within their bounded scopes; other diagnostic identifiers remain candidates from [DIAGNOSTICS.md](../../specification/DIAGNOSTICS.md).
 
@@ -251,19 +251,19 @@ Each case lists its specification rule, requirement, intended milestone, source 
 - Rule: `SR-SAFE-001`; requirement: `MEM-001`; milestone: MVC-04.
 - Input: illustrative `fn main() -> unit { let p: pointer = 0; return; }`
 - Expected: `EXPECTED_REJECT`; references and address-of operations are outside Core 0.1.
-- Diagnostic: `SAEN-PAR-002`; a dedicated subset diagnostic remains a future option. Status: `NOT_RUN`.
+- Diagnostic: required `SAEN-PAR-002` Error at `[27,34)`. The exact fixture also emits `SAEN-PAR-001` Error at `[27,27)` and `[35,35)` during parser recovery. Those two additional diagnostics are accepted only for this fixture; this case does not establish a general conformance-test tolerance rule. Status: `PASS`.
 
 ### CORE01-SAFE-002 — Reference parameters excluded
 - Rule: `SR-SAFE-001`, `SR-SAFE-004`; requirement: `MEM-001`; milestone: MVC-04.
 - Input: illustrative `fn use(x: ref<i32>) -> unit { return; }`
 - Expected: `EXPECTED_REJECT`; reference types are not in the Core 0.1 type grammar. This case does not establish a complete memory-safety guarantee.
-- Diagnostic: `SAEN-PAR-002`; a dedicated subset diagnostic remains a future option. Status: `NOT_RUN`.
+- Diagnostic: `SAEN-PAR-002` Error over the unsupported `ref` type form at `[10,13)`. Status: `PASS`.
 
 ### CORE01-SAFE-003 — Dynamic allocation excluded
 - Rule: `SR-SAFE-002`; requirement: `MEM-002`; milestone: MVC-04.
 - Input: illustrative `fn main() -> unit { let p = allocate(4); return; }`
 - Expected: `EXPECTED_REJECT`; no allocation primitive or standard library is defined by Core 0.1.
-- Diagnostic: `SAEN-SEM-002` for unresolved `allocate`, unless a future reserved feature diagnostic is approved. Status: `NOT_RUN`.
+- Diagnostic: `SAEN-SEM-002` Error on unresolved `allocate` at `[28,36)`. A separately declared ordinary function named `allocate` resolves normally; the name is not reserved. Status: `PASS`.
 
 ### CORE01-SAFE-004 — Profile cannot change overflow meaning
 - Rule: `SR-SAFE-005`; requirement: `LANG-001`; milestone: MVC-03.
@@ -275,7 +275,7 @@ Each case lists its specification rule, requirement, intended milestone, source 
 - Rule: `SR-SAFE-003`; requirement: `HW-001`; milestone: MVC-04.
 - Input: illustrative `fn main() -> unit { asm(); return; }`
 - Expected: `EXPECTED_REJECT`; assembly, volatile, atomic, and unchecked operations are outside the subset.
-- Diagnostic: `SAEN-SEM-002` for unresolved `asm`, or a future capability diagnostic; exact choice TBD. Status: `NOT_RUN`.
+- Diagnostic: `SAEN-SEM-002` Error on unresolved `asm` at `[20,23)`. A separately declared ordinary function named `asm` resolves normally; the name is not reserved. Status: `PASS`.
 
 ### CORE01-PROFILE-001 — Shared operation semantics
 - Rule: `SR-PROFILE-001`; requirement: `LANG-001`; milestone: MVC-05.
@@ -295,4 +295,4 @@ Each case lists its specification rule, requirement, intended milestone, source 
 | Safety and profile boundaries | 6 |
 | **Total** | **44** |
 
-The `PASS` rows record cases actually executed for the approved lexical, syntactic, name-resolution, static type, and bounded Phase 1.5 runtime-operation subsets. The eight `CORE01-EXEC` cases ran as function-in-module tests through a private harness at O0 and O2; they do not validate a standalone executable, entry-point rule, runtime ABI, safety profile, or the remaining `NOT_RUN` cases.
+The `PASS` rows record cases actually executed for the approved bounded subsets. The eight `CORE01-EXEC` cases ran as function-in-module tests through a private harness at LLVM optimization levels O0 and O2; those levels are not execution profiles. The four passed safety-boundary cases validate only the documented current subset and do not prove complete memory safety. `CORE01-SAFE-004` and `CORE01-PROFILE-001` remain `NOT_RUN` because profiles are not defined.

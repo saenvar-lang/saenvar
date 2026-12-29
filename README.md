@@ -8,7 +8,7 @@ Saenvar is an experimental programming language designed around explicit semanti
 
 Saenvar is **Pre-Alpha**. The compiler represented in this source snapshot is version candidate `0.1.0-prealpha.1`. Its sanitized publication history is maintained in the owner-maintained GitHub repository `saenvar-lang/saenvar` and is separate from the original local development history. The implemented Core 0.1 subset is still narrow and experimental. It has no stable source, API, ABI, or binary compatibility promise, and no standard library.
 
-The project has completed Phases 0.1–1.6. The official conformance matrix has 38 passing cases and 6 `NOT_RUN`; the rule registry has 38 approved rules and 6 proposed rules. This is evidence for the listed subset only. It is not a claim that all Core 0.1 proposals, safety goals, or future use cases are implemented.
+The project has completed Phases 0.1–1.7. The official conformance matrix has 42 passing cases and 2 `NOT_RUN`; the rule registry has 42 approved rules and 2 proposed rules. Phase 1.7 approves four bounded safety-boundary rules for the current Core 0.1 subset. This is evidence for the listed subset only. It is not a claim that all Core 0.1 proposals, safety goals, or future use cases are implemented.
 
 Saenvar's design documents explore whether application and low-level programming can share a language with explicit resource control and predictable semantics. These remain design goals. The current scalar subset does not establish complete memory safety, universal portability, bare-metal support, or a production runtime.
 
@@ -71,7 +71,7 @@ To enable LLVM, add `--features saenvar-driver/llvm` to the appropriate Cargo co
 
 ## Language specification
 
-[Saenvar Core 0.1](specification/CORE_0_1.md) is partially approved within the 38 rules in [the rule registry](specification/RULE_REGISTRY.md). The six remaining rules are proposed. The official case status is in [the conformance matrix](tests/conformance/CORE_0_1_MATRIX.csv).
+[Saenvar Core 0.1](specification/CORE_0_1.md) is partially approved within the 42 rules in [the rule registry](specification/RULE_REGISTRY.md). The two remaining rules concern profile-dependent semantics and remain proposed. The official case status is in [the conformance matrix](tests/conformance/CORE_0_1_MATRIX.csv).
 
 ## Roadmap
 

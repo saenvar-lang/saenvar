@@ -37,9 +37,9 @@ CORE01-SCOPE-003,ScopesFunctions,SR-SCOPE-003,TYPE-001,MVC-02,"Duplicate and unr
 CORE01-FN-001,ScopesFunctions,SR-FN-001,LANG-002,MVC-02,"Forward call and mutually recursive function symbol resolution",EXPECTED_ACCEPT,,PASS
 CORE01-FN-002,ScopesFunctions,SR-FN-002,LANG-002,MVC-02,"break outside while maps to OutsideLoop",EXPECTED_REJECT,SAEN-SEM-005,PASS
 CORE01-FN-003,ScopesFunctions,SR-FN-003,TOOL-002,MVC-02,"Type mismatch after return remains diagnosed as unreachable",EXPECTED_REJECT,SAEN-TYP-001;SAEN-SEM-008,PASS
-CORE01-SAFE-001,SafetyProfile,SR-SAFE-001,MEM-001,MVC-04,"Pointer type outside subset",EXPECTED_REJECT,SAEN-PAR-002,NOT_RUN
-CORE01-SAFE-002,SafetyProfile,SR-SAFE-001;SR-SAFE-004,MEM-001,MVC-04,"Reference parameter outside subset; no complete safety claim",EXPECTED_REJECT,SAEN-PAR-002,NOT_RUN
-CORE01-SAFE-003,SafetyProfile,SR-SAFE-002,MEM-002,MVC-04,"Dynamic allocation call outside subset",EXPECTED_REJECT,SAEN-SEM-002,NOT_RUN
+CORE01-SAFE-001,SafetyProfile,SR-SAFE-001,MEM-001,MVC-04,"Pointer type outside subset",EXPECTED_REJECT,"SAEN-PAR-002; SAEN-PAR-001 recovery diagnostics accepted only for this fixture",PASS
+CORE01-SAFE-002,SafetyProfile,SR-SAFE-001;SR-SAFE-004,MEM-001,MVC-04,"Reference parameter outside subset; no complete safety claim",EXPECTED_REJECT,SAEN-PAR-002,PASS
+CORE01-SAFE-003,SafetyProfile,SR-SAFE-002,MEM-002,MVC-04,"Dynamic allocation call outside subset",EXPECTED_REJECT,SAEN-SEM-002,PASS
 CORE01-SAFE-004,SafetyProfile,SR-SAFE-005,LANG-001,MVC-03,"Overflow semantics reviewed across hypothetical profiles",REVIEW_ONLY,,NOT_RUN
-CORE01-SAFE-005,SafetyProfile,SR-SAFE-003,HW-001,MVC-04,"Assembly/unchecked hardware operation outside subset",EXPECTED_REJECT,SAEN-SEM-002,NOT_RUN
+CORE01-SAFE-005,SafetyProfile,SR-SAFE-003,HW-001,MVC-04,"Assembly/unchecked hardware operation outside subset",EXPECTED_REJECT,SAEN-SEM-002,PASS
 CORE01-PROFILE-001,SafetyProfile,SR-PROFILE-001,LANG-001,MVC-05,"Same supported multiplication across future profiles",REVIEW_ONLY,,NOT_RUN
