@@ -4,7 +4,7 @@ Saenvar is a Windows x86-64 Pre-Alpha compiler. This guide assumes a Windows hos
 
 ## 1. Get the source
 
-Obtain an owner-approved source snapshot or checkout. The intended public repository name is `saenvar`, but its organization, availability, visibility, and publication are still pending owner approval. Do not use the local historical Git repository as a public history until its audit and sanitization plan are approved.
+Obtain source from the GitHub repository `saenvar-lang/saenvar`, subject to its current visibility and access settings. Its sanitized publication history begins with a new root commit and is separate from the original local development history.
 
 ## 2. Prepare the toolchain
 

@@ -51,4 +51,4 @@
 
 ## Rule status and changes
 
-The registry contains 44 rules: 37 are `APPROVED` within the bounded Phase 1.0 through 1.5 scopes, and the other seven remain `PROPOSED`. Document status and individual rule status are distinct. If a rule changes, its case mapping and traceability must be reviewed together. A withdrawn identifier must not be reassigned to a different rule.
+The registry contains 44 rules: 38 are `APPROVED` within the bounded Phase 1.0 through 1.6 scopes, and the other six remain `PROPOSED`. Document status and individual rule status are distinct. If a rule changes, its case mapping and traceability must be reviewed together. A withdrawn identifier must not be reassigned to a different rule.

@@ -6,7 +6,7 @@ Saenvar is an experimental programming language designed around explicit semanti
 
 ## Project status
 
-Saenvar is **Pre-Alpha**. The local compiler candidate is `0.1.0-prealpha.1`; this is not a published release or tag. The implemented Core 0.1 subset is still narrow and experimental. It has no stable source, API, ABI, or binary compatibility promise, and no standard library.
+Saenvar is **Pre-Alpha**. The compiler represented in this source snapshot is version candidate `0.1.0-prealpha.1`. Its sanitized publication history is maintained in the owner-maintained GitHub repository `saenvar-lang/saenvar` and is separate from the original local development history. The implemented Core 0.1 subset is still narrow and experimental. It has no stable source, API, ABI, or binary compatibility promise, and no standard library.
 
 The project has completed Phases 0.1–1.6. The official conformance matrix has 38 passing cases and 6 `NOT_RUN`; the rule registry has 38 approved rules and 6 proposed rules. This is evidence for the listed subset only. It is not a claim that all Core 0.1 proposals, safety goals, or future use cases are implemented.
 
@@ -75,7 +75,7 @@ To enable LLVM, add `--features saenvar-driver/llvm` to the appropriate Cargo co
 
 ## Roadmap
 
-Completed phase reports and current proposals are listed in [ROADMAP.md](ROADMAP.md). The owner has approved a sanitized publication candidate for review. Its final manifest still requires approval; no repository or release has been published.
+Completed phase reports and current proposals are listed in [ROADMAP.md](ROADMAP.md). The sanitized publication history begins at a new root commit, separate from the original local development history. Check the repository's Releases page for any tagged source or binary release artifacts; their existence is not implied by this source tree.
 
 ## Contributing
 
@@ -83,7 +83,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) before propos
 
 ## Security
 
-No private vulnerability reporting channel has been established. This project has not received an independent security audit and does not claim complete memory safety. Do not post sensitive vulnerability details in public issues.
+Do not post sensitive vulnerability details in issues or public discussions. See [SECURITY.md](SECURITY.md) and use GitHub's private report form only when the “Report a vulnerability” control is available. If the control is unavailable, do not submit sensitive details through issue forms. This project has not received an independent security audit and does not claim complete memory safety.
 
 ## Support
 

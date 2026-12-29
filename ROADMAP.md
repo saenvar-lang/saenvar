@@ -1,6 +1,6 @@
 # Roadmap
 
-This roadmap organizes proposals without promising dates or delivery. The project remains pre-alpha and conceptual; phase boundaries may change after review.
+This roadmap organizes proposals without promising dates or delivery. The project remains pre-alpha and experimental; phase boundaries may change after review.
 
 ## Phase 0 — Foundation and design
 
@@ -23,7 +23,7 @@ This roadmap organizes proposals without promising dates or delivery. The projec
 
 ## Future phases — PROPOSED / TBD
 
-- **Phase 1.6.1 — publication readiness preparation — PARTIAL:** prepared a public-facing README and Quick Start, local toolchain provisioning/verification scripts, Windows CI workflows, governance drafts, license evaluation, publication-history audit, and a sanitized-snapshot plan. The launcher argument-forwarding regression is fixed and tested. Local baseline regressions pass. Owner decisions remain for history strategy, license, organization/repository availability and visibility, default branch, security/contact channel, contribution terms, and release approval. The workflows have not run on GitHub; no repository, remote, tag, commit, or release was created.
+- **Phase 1.6.1 — publication readiness preparation — PARTIAL:** prepared publication documentation, local toolchain provisioning/verification scripts, Windows CI workflows, governance drafts, license review, and a sanitized snapshot with a separate one-root publication history. The initial remote CI audit recorded successful runs for the workflow-fix commit; those results apply only to that commit, and each later candidate needs its own CI review. Public visibility, release publication, and active security-reporting instructions are separate owner-controlled decisions. A security route should be described as active only after it has been enabled and verified.
 - **Later compiler work:** revisit unresolved backend and IR architecture questions when further evidence exists.
 - **Native interoperability and performance evaluation:** test C ABI boundaries and target-specific behavior before making claims.
 - **Embedded and freestanding evaluation:** select concrete boards, operating-system interfaces, startup models, and validation environments.

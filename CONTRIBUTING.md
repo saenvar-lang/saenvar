@@ -21,7 +21,7 @@ Saenvar is an experimental Pre-Alpha language and compiler. Contributions must d
 
 ## Submitting work
 
-The owner has selected saenvar-lang/saenvar as a private repository candidate on main, subject to availability. The organization and repository have not been created, and no contribution venue is open. This document does not create a venue or grant repository access.
+The owner maintains the repository `saenvar-lang/saenvar`. Use the contribution paths available under the repository's current visibility and settings, and only with the permissions you have been granted. This document does not grant repository access or promise that a particular contribution venue will be available.
 
 For a future proposal, include the problem, affected rule or component, alternatives considered, compatibility impact, tests, and known limitations. Significant syntax, semantics, safety, execution, or compatibility changes require an RFC before implementation.
 

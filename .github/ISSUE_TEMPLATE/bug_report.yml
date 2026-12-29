@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: >-
-        Do not include credentials, private paths, or sensitive vulnerability details. This public issue form is not for security reports. A private security reporting channel has not been established; do not post vulnerability details here.
+        Do not include credentials, private paths, or sensitive vulnerability details. This issue form is not for security reports. See [SECURITY.md](../../SECURITY.md) and use GitHub's private report form only if the "Report a vulnerability" control is available. If it is unavailable, do not post vulnerability details here.
   - type: input
     id: version
     attributes:
