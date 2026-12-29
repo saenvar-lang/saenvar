@@ -106,6 +106,7 @@ jobs:
           & .\target\ci-first-program.exe
           $observed = $LASTEXITCODE
           if ($observed -ne 42) { throw "Expected native process status 42; observed $observed." }
+          $global:LASTEXITCODE = 0
 
       - name: Inspect standalone PE imports and architecture
         shell: pwsh
