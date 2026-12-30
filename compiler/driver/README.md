@@ -4,7 +4,7 @@
 
 The default build has no LLVM dependency and supports source checking. Native object and executable emission require the explicit `llvm` feature and the locally configured LLVM 22.1.8 distribution. The only native target is `x86_64-pc-windows-msvc`.
 
-Run `saenvarc --help` for the initial CLI. See `docs/architecture/PHASE_1_6_IMPLEMENTATION_PLAN.md` and the Phase 1.6 architecture documents for entry, failure, toolchain, and output contracts.
+Run `saenvarc --help` for the general usage, `saenvarc check --help` for source-check options, or `saenvarc build --help` for native-output options. The subcommand forms also accept `-h`. Help is available without LLVM; native generation still requires the explicit `llvm` feature and its matching `LLVM-C.dll`. CLI text remains experimental. See `docs/architecture/PHASE_1_6_IMPLEMENTATION_PLAN.md` and the Phase 1.6 architecture documents for entry, failure, toolchain, and output contracts.
 
 From the repository root, the validated local example command is:
 

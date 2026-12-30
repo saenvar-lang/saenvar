@@ -25,6 +25,8 @@ From the repository root:
 
 The expected version output is `saenvarc 0.1.0-prealpha.1`. An LLVM-enabled `saenvarc` requires the matching `LLVM-C.dll` at process startup, including for source-check commands. A feature-off binary can check source but cannot emit native output.
 
+For command-specific usage, run `saenvarc check --help` or `saenvarc build --help` (`-h` is also accepted immediately after either subcommand). The check help is available in a feature-off compiler; build help describes the LLVM prerequisite but does not itself load the backend.
+
 ## 4. Compile and run the first program
 
 The source is:

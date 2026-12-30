@@ -23,6 +23,27 @@ fn help_and_version_are_available_without_llvm() {
 }
 
 #[test]
+fn subcommand_help_is_specific_and_available_without_llvm() {
+    for option in ["--help", "-h"] {
+        let (code, stdout, stderr) = invoke(["check", option]);
+        let check_help = String::from_utf8_lossy(&stdout);
+        assert_eq!(code, 0, "{check_help}");
+        assert!(check_help.starts_with("Usage:\n  saenvarc check <source>"));
+        assert!(check_help.contains("This command works without LLVM."));
+        assert!(!check_help.contains("saenvarc build"));
+        assert!(stderr.is_empty());
+
+        let (code, stdout, stderr) = invoke(["build", option]);
+        let build_help = String::from_utf8_lossy(&stdout);
+        assert_eq!(code, 0, "{build_help}");
+        assert!(build_help.starts_with("Usage:\n  saenvarc build <source>"));
+        assert!(build_help.contains("matching LLVM-C.dll"));
+        assert!(!build_help.contains("saenvarc check"));
+        assert!(stderr.is_empty());
+    }
+}
+
+#[test]
 fn invalid_arguments_get_a_stable_driver_diagnostic() {
     let mut stdout = Vec::new();
     let mut stderr = Vec::new();

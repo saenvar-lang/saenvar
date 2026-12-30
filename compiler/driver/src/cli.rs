@@ -10,6 +10,31 @@ use crate::pipeline::prepare_program;
 
 const TARGET: &str = "x86_64-pc-windows-msvc";
 const USAGE: &str = "Usage:\n  saenvarc --help\n  saenvarc --version\n  saenvarc check <source> [--kind module|executable] [--target x86_64-pc-windows-msvc]\n  saenvarc build <source> -o <output> [--emit exe|obj] [-O0|-O2] [--target x86_64-pc-windows-msvc]\n";
+const CHECK_USAGE: &str = "Usage:\n  saenvarc check <source> [--kind module|executable] [--target x86_64-pc-windows-msvc]\n\nChecks one source file without emitting an artifact. The kind defaults to module. Executable kind also validates the executable entry point. The only accepted target is x86_64-pc-windows-msvc. This command works without LLVM.\n";
+const BUILD_USAGE: &str = "Usage:\n  saenvarc build <source> -o <output> [--emit exe|obj] [-O0|-O2] [--target x86_64-pc-windows-msvc]\n\nBuilds a native object or executable. The output path is required; emit defaults to exe and optimization defaults to O0. Executable output requires a valid executable entry point; object output accepts a module. The only accepted target is x86_64-pc-windows-msvc. Native output requires an LLVM-enabled compiler and its matching LLVM-C.dll.\n";
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum HelpTopic {
+    General,
+    Check,
+    Build,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+enum ParsedCommand {
+    Help(HelpTopic),
+    Version,
+    Check {
+        input: PathBuf,
+        kind: ProgramKind,
+    },
+    Build {
+        input: PathBuf,
+        output: PathBuf,
+        emit: EmitKind,
+        optimization: Optimization,
+    },
+}
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ProgramKind {
@@ -61,26 +86,76 @@ pub struct CliParseError {
 
 /// Parses the small, dependency-free `saenvarc` command line.
 pub fn parse_args(args: impl IntoIterator<Item = OsString>) -> Result<CliCommand, CliParseError> {
+    parse_command(args).map(|command| match command {
+        ParsedCommand::Help(_) => CliCommand::Help,
+        ParsedCommand::Version => CliCommand::Version,
+        ParsedCommand::Check { input, kind } => CliCommand::Check { input, kind },
+        ParsedCommand::Build {
+            input,
+            output,
+            emit,
+            optimization,
+        } => CliCommand::Build {
+            input,
+            output,
+            emit,
+            optimization,
+        },
+    })
+}
+
+fn parse_command(args: impl IntoIterator<Item = OsString>) -> Result<ParsedCommand, CliParseError> {
     let args = args.into_iter().collect::<Vec<_>>();
     if args.len() > 256 {
         return Err(usage_error("too many command-line arguments"));
     }
     if args.is_empty() {
-        return Ok(CliCommand::Help);
+        return Ok(ParsedCommand::Help(HelpTopic::General));
     }
     if args[0] == "--help" || args[0] == "-h" {
-        return Ok(CliCommand::Help);
+        return Ok(ParsedCommand::Help(HelpTopic::General));
     }
     if args[0] == "--version" || args[0] == "-V" {
-        return Ok(CliCommand::Version);
+        return Ok(ParsedCommand::Version);
     }
     let command = args[0]
         .to_str()
         .ok_or_else(|| usage_error("command name is not valid Unicode"))?;
     match command {
-        "check" => parse_check(&args[1..]),
-        "build" => parse_build(&args[1..]),
+        "check" if args.get(1).is_some_and(is_help_argument) => {
+            Ok(ParsedCommand::Help(HelpTopic::Check))
+        }
+        "build" if args.get(1).is_some_and(is_help_argument) => {
+            Ok(ParsedCommand::Help(HelpTopic::Build))
+        }
+        "check" => parse_check(&args[1..]).map(ParsedCommand::from),
+        "build" => parse_build(&args[1..]).map(ParsedCommand::from),
         _ => Err(usage_error(format!("unknown command `{command}`"))),
+    }
+}
+
+fn is_help_argument(argument: &OsString) -> bool {
+    argument == "--help" || argument == "-h"
+}
+
+impl From<CliCommand> for ParsedCommand {
+    fn from(command: CliCommand) -> Self {
+        match command {
+            CliCommand::Help => Self::Help(HelpTopic::General),
+            CliCommand::Version => Self::Version,
+            CliCommand::Check { input, kind } => Self::Check { input, kind },
+            CliCommand::Build {
+                input,
+                output,
+                emit,
+                optimization,
+            } => Self::Build {
+                input,
+                output,
+                emit,
+                optimization,
+            },
+        }
     }
 }
 
@@ -237,7 +312,7 @@ pub fn run_with_io(
     stdout: &mut impl Write,
     stderr: &mut impl Write,
 ) -> i32 {
-    let command = match parse_args(args) {
+    let command = match parse_command(args) {
         Ok(command) => command,
         Err(error) => {
             let diagnostic =
@@ -248,22 +323,27 @@ pub fn run_with_io(
         }
     };
     match command {
-        CliCommand::Help => {
-            let _ = write!(stdout, "{USAGE}");
+        ParsedCommand::Help(topic) => {
+            let usage = match topic {
+                HelpTopic::General => USAGE,
+                HelpTopic::Check => CHECK_USAGE,
+                HelpTopic::Build => BUILD_USAGE,
+            };
+            let _ = write!(stdout, "{usage}");
             0
         }
-        CliCommand::Version => {
+        ParsedCommand::Version => {
             let _ = writeln!(stdout, "saenvarc {}", env!("CARGO_PKG_VERSION"));
             0
         }
-        CliCommand::Check { input, kind } => match prepare_program(&input, kind, stderr) {
+        ParsedCommand::Check { input, kind } => match prepare_program(&input, kind, stderr) {
             Ok(_) => {
                 let _ = writeln!(stdout, "checked {}", input.display());
                 0
             }
             Err(code) => code,
         },
-        CliCommand::Build {
+        ParsedCommand::Build {
             input,
             output,
             emit,
