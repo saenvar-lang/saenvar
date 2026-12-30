@@ -1,5 +1,6 @@
 use std::ffi::OsString;
 use std::path::PathBuf;
+use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use saenvar_driver::cli::run_with_io;
@@ -32,6 +33,32 @@ fn invalid_arguments_get_a_stable_driver_diagnostic() {
     );
     assert_eq!(code, 2);
     assert!(String::from_utf8_lossy(&stderr).contains("SAEN-DRV-001"));
+}
+
+#[test]
+fn subprocess_renders_source_excerpt_for_unicode_path_without_changing_exit_code() {
+    let root = unique_test_dir();
+    let source = root.join("broken source Ω.saen");
+    std::fs::write(&source, "fn broken(").expect("write malformed source");
+
+    let output = Command::new(env!("CARGO_BIN_EXE_saenvarc"))
+        .arg("check")
+        .arg(&source)
+        .output()
+        .expect("run saenvarc subprocess");
+    assert_eq!(output.status.code(), Some(1));
+    assert!(output.stdout.is_empty());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("error[SAEN-PAR-"), "{stderr}");
+    assert!(stderr.contains("broken source Ω.saen:1:"), "{stderr}");
+    assert!(stderr.contains("1 | fn broken("), "{stderr}");
+    assert!(stderr.contains('^'), "{stderr}");
+    assert!(
+        !stderr.contains("\u{1b}["),
+        "unexpected ANSI sequence: {stderr}"
+    );
+
+    let _ = std::fs::remove_dir_all(root);
 }
 
 #[test]
