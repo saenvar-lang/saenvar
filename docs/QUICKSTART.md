@@ -4,13 +4,26 @@ Saenvar is a Windows x86-64 Pre-Alpha compiler. This guide assumes a Windows hos
 
 ## 1. Get the source
 
-Obtain source from the GitHub repository `saenvar-lang/saenvar`, subject to its current visibility and access settings. Its sanitized publication history begins with a new root commit and is separate from the original local development history.
+The public source repository is `saenvar-lang/saenvar`. Clone its `main` branch:
+
+```powershell
+git clone https://github.com/saenvar-lang/saenvar.git
+Set-Location saenvar
+```
+
+Its sanitized publication history begins with a new root commit and is separate from the original local development history.
 
 ## 2. Prepare the toolchain
 
-Install the pinned Rust/Cargo 1.100.1 toolchain and the Windows SDK 10.0.26100.0 using the procedures in the [toolchain reproduction guide](architecture/TOOLCHAIN_REPRODUCTION_GUIDE.md). Obtain LLVM 22.1.8 from its official release and pass the archive through `tools/provision-llvm.ps1`, which checks the recorded SHA-256 before extracting it.
+Provision the pinned Rust/Cargo 1.100.1 toolchain using the procedures in the [toolchain reproduction guide](architecture/TOOLCHAIN_REPRODUCTION_GUIDE.md). Feature-off source checking needs Rust/Cargo only. Native generation additionally needs the Windows SDK 10.0.26100.0 and LLVM 22.1.8 from its official release; `tools/provision-llvm.ps1` checks the recorded SHA-256 before extracting LLVM.
 
-The repository does not install toolchains or download Cargo dependencies automatically. Once the local prerequisites are provisioned, fetch the exact lockfile dependency set with `cargo fetch --locked`; subsequent validation commands can run offline. The LLVM-enabled build has nine external packages in its Cargo graph; the default feature-off workspace has none.
+The repository does not install toolchains or download Cargo dependencies automatically. After Rust, LLVM, and the Windows SDK are provisioned for native generation, populate the project-local Cargo cache with:
+
+```powershell
+.\tools\saenvar-env.ps1 fetch --locked
+```
+
+Subsequent validation can run offline. The LLVM-enabled build has nine external packages in its Cargo graph; the default feature-off workspace has none, so feature-off source checking does not need this dependency fetch.
 
 ## 3. Build and check the compiler
 
@@ -20,10 +33,31 @@ From the repository root:
 .\tools\saenvar-env.ps1 check --workspace --all-targets --locked --offline
 .\tools\saenvar-env.ps1 build --workspace --release --locked --offline
 .\tools\saenvar-env.ps1 build --package saenvar-driver --release --features llvm --locked --offline
-.\target\release\saenvarc.exe --version
+.\tools\saenvar-env.ps1 run --package saenvar-driver --features llvm --locked --offline '--' --version
 ```
 
-The expected version output is `saenvarc 0.1.0-prealpha.1`. An LLVM-enabled `saenvarc` requires the matching `LLVM-C.dll` at process startup, including for source-check commands. A feature-off binary can check source but cannot emit native output.
+The expected version output is `saenvarc 0.1.0-prealpha.1`. Run the version command through the local launcher so its process-local LLVM path is available. An LLVM-enabled `saenvarc` requires the matching `LLVM-C.dll` at process startup, including for source-check commands. The launcher currently validates the full LLVM and Windows SDK selection for every Cargo invocation; use the Rust-only commands below when you need a feature-off compiler without LLVM.
+
+### Source checking without LLVM
+
+After provisioning the project-local Rust toolchain, build and run the feature-off driver directly with the pinned Cargo executable. This path does not set `LLVM_SYS_221_PREFIX` and does not require the LLVM distribution or Windows SDK:
+
+```powershell
+$repo = (Get-Location).Path
+$env:RUSTUP_HOME = Join-Path $repo '.toolchains/rustup'
+$env:CARGO_HOME = Join-Path $repo '.toolchains/cargo'
+$rustBin = Join-Path $env:RUSTUP_HOME 'toolchains/1.100.1-x86_64-pc-windows-msvc/bin'
+$env:RUSTC = Join-Path $rustBin 'rustc.exe'
+$env:RUSTDOC = Join-Path $rustBin 'rustdoc.exe'
+$env:CARGO_TARGET_DIR = Join-Path $repo 'target/saenvar-feature-off'
+$cargo = Join-Path $rustBin 'cargo.exe'
+& $cargo build --package saenvar-driver --release --locked --offline
+if ($LASTEXITCODE -ne 0) { throw "Cargo build failed: $LASTEXITCODE" }
+& (Join-Path $env:CARGO_TARGET_DIR 'release/saenvarc.exe') check examples/first_program.saen
+$LASTEXITCODE
+```
+
+The environment variables above are process-local to the current PowerShell session. The build output is isolated under ignored `target/saenvar-feature-off`.
 
 For command-specific usage, run `saenvarc check --help` or `saenvarc build --help` (`-h` is also accepted immediately after either subcommand). The check help is available in a feature-off compiler; build help describes the LLVM prerequisite but does not itself load the backend.
 
@@ -51,7 +85,7 @@ fn main() -> i32 {
 Compile and run it:
 
 ```powershell
-.\tools\saenvar-env.ps1 run --package saenvar-driver --features llvm '--' build examples/first_program.saen -O2 -o target/first_program.exe
+.\tools\saenvar-env.ps1 run --package saenvar-driver --features llvm --locked --offline '--' build examples/first_program.saen -O2 -o target/first_program.exe
 .\target\first_program.exe
 $LASTEXITCODE
 ```

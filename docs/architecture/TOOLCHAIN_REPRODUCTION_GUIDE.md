@@ -21,6 +21,8 @@ The compiler backend requires the LLVM distribution at the repository-relative p
 
 Rustup and Cargo homes default to `.toolchains/rustup` and `.toolchains/cargo`. They can be redirected for the current process with `SAENVAR_RUSTUP_HOME` and `SAENVAR_CARGO_HOME`. The launcher validates exact `rustc`, Cargo, and LLVM versions and checks that the selected SDK import library exists. It resolves a `.toolchains` junction before adding LLVM to the process-local `PATH`, keeping the loaded DLL path consistent with the backend's canonical-prefix check. The backend independently rejects an LLVM prefix outside its repository-relative approved path.
 
+The convenience launcher performs full Rust, LLVM, and SDK validation before every Cargo command, including feature-off commands. For Rust-only feature-off source checking without LLVM or the SDK, use the direct Cargo commands in the [Quick Start](../QUICKSTART.md).
+
 ## Provision Rust
 
 The Phase 0.5 environment recorded rustup-init 1.29.4, with SHA-256 `0dc87b5146cae6cc2f7dd73ba0c44d5937cdbb50b3937d6a5bb3b9a8f303876b`. Its official archive URL is `https://static.rust-lang.org/rustup/archive/1.29.4/x86_64-pc-windows-msvc/rustup-init.exe`. The prepared `tools/provision-rust.ps1` requires a locally obtained installer, verifies this hash before execution, selects repository-local Rustup/Cargo homes, and requests Rust/Cargo 1.100.1 with rustfmt, Clippy, and the MSVC target.
