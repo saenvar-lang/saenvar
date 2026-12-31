@@ -48,7 +48,7 @@ Install the Windows SDK through Microsoft's supported Visual Studio/Build Tools 
 
 ## Cargo dependencies and offline build
 
-With the pinned Rust/Cargo toolchain configured, run `cargo fetch --locked` during initial provisioning. Cargo verifies registry packages against the checksums in `Cargo.lock`. This fetch has not been run by the readiness work. Then use `tools/saenvar-env.ps1` with `--locked --offline` for repeat validation. The default feature-off workspace has no external Cargo dependencies. LLVM-enabled builds use the nine packages listed in [`PHASE_1_5_DEPENDENCY_INVENTORY.csv`](../reports/PHASE_1_5_DEPENDENCY_INVENTORY.csv).
+With the pinned Rust/Cargo toolchain configured, run `cargo fetch --locked` during initial cache preparation when registry access is available. Cargo verifies registry packages against the checksums in `Cargo.lock`; this can fetch packages used only by the LLVM feature without enabling that feature. The default feature-off workspace has no active external Cargo dependencies, but Cargo may still need registry metadata to resolve optional lockfile entries in a fresh `CARGO_HOME`. `CARGO_NET_OFFLINE=true` or Cargo `net.offline` configuration prevents registry access; do not change proxy or network policy to force a fetch. Use an already sufficient cache or an environment where registry access is authorized. Then use `tools/saenvar-env.ps1` with `--locked --offline` for repeat validation. A cache may need refreshing after lockfile, target, or command changes. LLVM-enabled builds use the nine packages listed in [`PHASE_1_5_DEPENDENCY_INVENTORY.csv`](../reports/PHASE_1_5_DEPENDENCY_INVENTORY.csv).
 
 Example validation commands:
 
