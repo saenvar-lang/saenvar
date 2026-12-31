@@ -15,64 +15,58 @@ Its sanitized publication history begins with a new root commit and is separate 
 
 ## 2. Prepare the toolchain
 
-Provision the pinned Rust/Cargo 1.100.1 toolchain using the procedures in the [toolchain reproduction guide](architecture/TOOLCHAIN_REPRODUCTION_GUIDE.md). Feature-off source checking needs Rust/Cargo only. Native generation additionally needs the Windows SDK 10.0.26100.0 and LLVM 22.1.8 from its official release; `tools/provision-llvm.ps1` checks the recorded SHA-256 before extracting LLVM.
+Provision the pinned Rust/Cargo 1.100.1 toolchain using the procedures in the [toolchain reproduction guide](architecture/TOOLCHAIN_REPRODUCTION_GUIDE.md). Native generation additionally needs the Windows SDK 10.0.26100.0 and LLVM 22.1.8 from its official release; `tools/provision-llvm.ps1` checks the recorded SHA-256 before extracting LLVM. The launcher defaults to strict native mode and validates Rust, LLVM, and the SDK for every Cargo command. Add the first-argument switch `-RustOnly` for feature-off commands that need only the pinned Rust/Cargo toolchain.
 
 The repository does not install toolchains or populate the Cargo cache automatically. A first `cargo fetch --locked` may be needed for a new `CARGO_HOME` or when the selected cache lacks metadata or packages required by the current lockfile, target, and commands. Run it with the pinned Cargo executable and intended `CARGO_HOME` only when registry access is available. It may fetch packages used only by the LLVM feature; fetching does not enable LLVM. A sufficiently populated existing cache can be reused.
 
 `CARGO_NET_OFFLINE=true` or Cargo's `net.offline` configuration prevents Cargo from contacting a registry. Do not change a proxy or network policy to force a fetch. If registry access is unavailable, cache preparation is blocked and the offline commands below require a cache that is already sufficient.
 
-The convenience launcher validates Rust, LLVM, and the Windows SDK for every Cargo invocation, including `fetch`. For Rust-only feature-off source checking without LLVM or the SDK, use the direct Cargo setup and optional cache-preparation block below.
+The launcher does not run `fetch` automatically. The explicit `-RustOnly fetch --locked` command below remains subject to Cargo's effective offline configuration. Rust-only mode defaults build output to `target/saenvar-feature-off`; a process-level `CARGO_TARGET_DIR` override is respected.
 ## 3. Build and check the compiler
 
 From the repository root:
 
 ```powershell
-.\tools\saenvar-env.ps1 check --workspace --all-targets --locked --offline
-.\tools\saenvar-env.ps1 build --workspace --release --locked --offline
+.\tools\saenvar-env.ps1 -RustOnly check --workspace --all-targets --locked --offline
+.\tools\saenvar-env.ps1 -RustOnly build --workspace --release --locked --offline
 .\tools\saenvar-env.ps1 build --package saenvar-driver --release --features llvm --locked --offline
 .\tools\saenvar-env.ps1 run --package saenvar-driver --features llvm --locked --offline '--' --version
 ```
 
-The expected version output is `saenvarc 0.1.0-prealpha.1`. Run the version command through the local launcher so its process-local LLVM path is available. An LLVM-enabled `saenvarc` requires the matching `LLVM-C.dll` at process startup, including for source-check commands. The launcher currently validates the full LLVM and Windows SDK selection for every Cargo invocation; use the Rust-only commands below when you need a feature-off compiler without LLVM.
+The expected version output is `saenvarc 0.1.0-prealpha.1`. Run the version command through the default native launcher so its process-local LLVM path is available. An LLVM-enabled `saenvarc` requires the matching `LLVM-C.dll` at process startup, including for source-check commands. Rust-only mode rejects explicit LLVM feature selection and `--all-features`.
 
 ### Source checking without LLVM
 
-After provisioning the project-local Rust toolchain, configure the Rust-only environment in the current PowerShell process:
+After provisioning the project-local Rust toolchain, use the explicit Rust-only launcher mode:
 
 ```powershell
-$repo = (Get-Location).Path
-$env:RUSTUP_HOME = Join-Path $repo '.toolchains/rustup'
-$env:CARGO_HOME = Join-Path $repo '.toolchains/cargo'
-$rustBin = Join-Path $env:RUSTUP_HOME 'toolchains/1.100.1-x86_64-pc-windows-msvc/bin'
-$env:RUSTC = Join-Path $rustBin 'rustc.exe'
-$env:RUSTDOC = Join-Path $rustBin 'rustdoc.exe'
-$env:CARGO_TARGET_DIR = Join-Path $repo 'target/saenvar-feature-off'
-$cargo = Join-Path $rustBin 'cargo.exe'
+.\tools\saenvar-env.ps1 -RustOnly check --workspace --all-targets --locked --offline
+.\tools\saenvar-env.ps1 -RustOnly build --package saenvar-driver --release --locked --offline
 ```
 
-The variables above are process-local. This path does not set `LLVM_SYS_221_PREFIX` and does not require the LLVM distribution or Windows SDK.
+This mode validates the pinned Rust/Cargo toolchain, uses project-local Rustup/Cargo homes, and does not inspect LLVM or the SDK. Its `RUSTUP_HOME`, `CARGO_HOME`, `RUSTC`, `RUSTDOC`, and `CARGO_TARGET_DIR` changes are limited to the launcher process and restored after the command. `SAENVAR_RUSTUP_HOME` and `SAENVAR_CARGO_HOME` can select alternate directories for the current process.
 
 #### Prepare the Cargo cache when needed
 
 Run this separate block only for a new or insufficient Cargo cache, while registry access is permitted by the current environment:
 
 ```powershell
-& $cargo fetch --locked
+.\tools\saenvar-env.ps1 -RustOnly fetch --locked
 if ($LASTEXITCODE -ne 0) { throw "Cargo fetch failed: $LASTEXITCODE" }
 ```
 
-If `CARGO_NET_OFFLINE=true` or Cargo's `net.offline` setting is active, this fetch will remain offline and may fail when registry metadata is missing. Do not unset or override network restrictions to force access. If the cache is already sufficient for the current lockfile, target, and commands, skip this block.
+If `CARGO_NET_OFFLINE=true` or Cargo's `net.offline` setting is active, this fetch remains offline and may fail when registry metadata is missing. Do not unset or override network restrictions to force access. If the cache is already sufficient for the current lockfile, target, and commands, skip this block. Check, build, and test never run fetch implicitly.
 
 #### Build and check offline
 
 After the fetch succeeds, or after confirming that the existing cache is sufficient, use the independent offline block:
 
 ```powershell
-& $cargo check --workspace --all-targets --locked --offline
+.\tools\saenvar-env.ps1 -RustOnly check --workspace --all-targets --locked --offline
 if ($LASTEXITCODE -ne 0) { throw "Cargo check failed: $LASTEXITCODE" }
-& $cargo build --package saenvar-driver --release --locked --offline
+.\tools\saenvar-env.ps1 -RustOnly build --package saenvar-driver --release --locked --offline
 if ($LASTEXITCODE -ne 0) { throw "Cargo build failed: $LASTEXITCODE" }
-& (Join-Path $env:CARGO_TARGET_DIR 'release/saenvarc.exe') check examples/first_program.saen
+& .\target\saenvar-feature-off\release\saenvarc.exe check examples/first_program.saen
 if ($LASTEXITCODE -ne 0) { throw "saenvarc check failed: $LASTEXITCODE" }
 ```
 

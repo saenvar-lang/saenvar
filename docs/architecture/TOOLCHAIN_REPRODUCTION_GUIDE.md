@@ -19,9 +19,9 @@ This pins versions and a tested development arrangement. It does not establish s
 
 The compiler backend requires the LLVM distribution at the repository-relative path `.toolchains/llvm/22.1.8/clang+llvm-22.1.8-x86_64-pc-windows-msvc`. Keep toolchains, Cargo caches, and generated output under ignored local directories. The launcher derives the repository root from its own script location; it contains no user profile or OneDrive path.
 
-Rustup and Cargo homes default to `.toolchains/rustup` and `.toolchains/cargo`. They can be redirected for the current process with `SAENVAR_RUSTUP_HOME` and `SAENVAR_CARGO_HOME`. The launcher validates exact `rustc`, Cargo, and LLVM versions and checks that the selected SDK import library exists. It resolves a `.toolchains` junction before adding LLVM to the process-local `PATH`, keeping the loaded DLL path consistent with the backend's canonical-prefix check. The backend independently rejects an LLVM prefix outside its repository-relative approved path.
+Rustup and Cargo homes default to `.toolchains/rustup` and `.toolchains/cargo`. They can be redirected for the current process with `SAENVAR_RUSTUP_HOME` and `SAENVAR_CARGO_HOME`. Default native mode validates exact `rustc`, Cargo, and LLVM versions and checks that the selected SDK import library exists. It resolves a `.toolchains` junction before adding LLVM to the process-local `PATH`, keeping the loaded DLL path consistent with the backend's canonical-prefix check. The backend independently rejects an LLVM prefix outside its repository-relative approved path. Rust-only mode validates pinned `rustc` and Cargo and does not configure LLVM, the SDK, or `PATH`.
 
-The convenience launcher performs full Rust, LLVM, and SDK validation before every Cargo command, including feature-off commands. For Rust-only feature-off source checking without LLVM or the SDK, use the direct Cargo commands in the [Quick Start](../QUICKSTART.md).
+The launcher defaults to strict native mode and performs full Rust, LLVM, and SDK validation before every Cargo command, including `fetch`. Add the first-argument switch `-RustOnly` for feature-off commands that require only the pinned Rust/Cargo toolchain. Rust-only mode uses `.toolchains/rustup` and `.toolchains/cargo` by default, and writes Cargo build output under `target/saenvar-feature-off`; `SAENVAR_RUSTUP_HOME`, `SAENVAR_CARGO_HOME`, and process-level `CARGO_TARGET_DIR` can select alternate paths. The mode does not inspect or set LLVM or SDK paths and rejects explicit LLVM feature selection.
 
 ## Provision Rust
 
@@ -48,20 +48,20 @@ Install the Windows SDK through Microsoft's supported Visual Studio/Build Tools 
 
 ## Cargo dependencies and offline build
 
-With the pinned Rust/Cargo toolchain configured, run `cargo fetch --locked` during initial cache preparation when registry access is available. Cargo verifies registry packages against the checksums in `Cargo.lock`; this can fetch packages used only by the LLVM feature without enabling that feature. The default feature-off workspace has no active external Cargo dependencies, but Cargo may still need registry metadata to resolve optional lockfile entries in a fresh `CARGO_HOME`. `CARGO_NET_OFFLINE=true` or Cargo `net.offline` configuration prevents registry access; do not change proxy or network policy to force a fetch. Use an already sufficient cache or an environment where registry access is authorized. Then use `tools/saenvar-env.ps1` with `--locked --offline` for repeat validation. A cache may need refreshing after lockfile, target, or command changes. LLVM-enabled builds use the nine packages listed in [`PHASE_1_5_DEPENDENCY_INVENTORY.csv`](../reports/PHASE_1_5_DEPENDENCY_INVENTORY.csv).
+With the pinned Rust/Cargo toolchain configured, run `tools/saenvar-env.ps1 -RustOnly fetch --locked` only during initial cache preparation when registry access is available and the selected cache needs packages or registry metadata. Cargo verifies registry packages against the checksums in `Cargo.lock`; this can fetch packages used only by the LLVM feature without enabling that feature. The default feature-off workspace has no active external Cargo dependencies, but Cargo may still need registry metadata to resolve optional lockfile entries in a fresh `CARGO_HOME`. `CARGO_NET_OFFLINE=true` or Cargo `net.offline` configuration prevents registry access; do not change proxy or network policy to force a fetch. `check`, `build`, and `test` do not run fetch implicitly. Use an already sufficient cache or an environment where registry access is authorized. Then use Rust-only mode with `--locked --offline` for feature-off validation. A cache may need refreshing after lockfile, target, or command changes. LLVM-enabled builds use the nine packages listed in [`PHASE_1_5_DEPENDENCY_INVENTORY.csv`](../reports/PHASE_1_5_DEPENDENCY_INVENTORY.csv).
 
 Example validation commands:
 
 ```powershell
-.\tools\saenvar-env.ps1 check --workspace --all-targets --locked --offline
-.\tools\saenvar-env.ps1 test --workspace --all-targets --locked --offline
-.\tools\saenvar-env.ps1 test --workspace --all-targets --release --locked --offline
-.\tools\saenvar-env.ps1 clippy --workspace --all-targets --locked --offline '--' -D warnings
-.\tools\saenvar-env.ps1 build --workspace --release --locked --offline
+.\tools\saenvar-env.ps1 -RustOnly check --workspace --all-targets --locked --offline
+.\tools\saenvar-env.ps1 -RustOnly test --workspace --all-targets --locked --offline
+.\tools\saenvar-env.ps1 -RustOnly test --workspace --all-targets --release --locked --offline
+.\tools\saenvar-env.ps1 -RustOnly clippy --workspace --all-targets --locked --offline '--' -D warnings
+.\tools\saenvar-env.ps1 -RustOnly build --workspace --release --locked --offline
 .\tools\saenvar-env.ps1 tree --workspace --locked --offline --features saenvar-driver/llvm
 ```
 
-When calling a Cargo command that takes arguments after its own `--`, quote that token as `'--'` in PowerShell. PowerShell parses a bare token before passing arguments to the script. The launcher regression script covers the separator, feature forwarding, spaces, Unicode, process environment restoration, and child exit status.
+When calling a Cargo command that takes arguments after its own `--`, quote that token as `'--'` in PowerShell. PowerShell parses a bare token before passing arguments to the script. Put `-RustOnly` immediately after the script path when selecting that mode. The launcher regression script covers mode selection, the separator, spaces, Unicode, process environment restoration, offline policy, and child exit status. Feature-on commands and the native harness use the default strict native mode.
 
 ## Build-time versus generated-program dependencies
 

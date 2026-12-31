@@ -60,14 +60,14 @@ The expected process status is `42`. The compiler does not run the resulting pro
 ## Build and test
 
 ```powershell
-.\tools\saenvar-env.ps1 check --workspace --all-targets --locked --offline
-.\tools\saenvar-env.ps1 test --workspace --all-targets --locked --offline
-.\tools\saenvar-env.ps1 test --workspace --all-targets --release --locked --offline
-.\tools\saenvar-env.ps1 fmt --all --check
-.\tools\saenvar-env.ps1 clippy --workspace --all-targets --locked --offline '--' -D warnings
+.\tools\saenvar-env.ps1 -RustOnly check --workspace --all-targets --locked --offline
+.\tools\saenvar-env.ps1 -RustOnly test --workspace --all-targets --locked --offline
+.\tools\saenvar-env.ps1 -RustOnly test --workspace --all-targets --release --locked --offline
+.\tools\saenvar-env.ps1 -RustOnly fmt --all --check
+.\tools\saenvar-env.ps1 -RustOnly clippy --workspace --all-targets --locked --offline '--' -D warnings
 ```
 
-To enable LLVM, add `--features saenvar-driver/llvm` to the appropriate Cargo command. In PowerShell, quote the Cargo separator as `'--'`; otherwise PowerShell may consume the bare token before the launcher sees it. The launcher regression test is `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/tests/saenvar-env.tests.ps1`.
+The launcher defaults to strict native mode. Put `-RustOnly` immediately after the script path for feature-off commands that do not need LLVM or the SDK; it validates Rust/Cargo 1.100.1 and uses `target/saenvar-feature-off` by default. It does not run `fetch` implicitly. To enable LLVM, use the default native mode and add `--features saenvar-driver/llvm` to the appropriate Cargo command. In PowerShell, quote the Cargo separator as `'--'`; otherwise PowerShell may consume the bare token before the launcher sees it. The launcher regression test is `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/tests/saenvar-env.tests.ps1`.
 
 ## Language specification
 
